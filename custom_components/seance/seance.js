@@ -1,4 +1,4 @@
-/* SÉANCE pour Home Assistant 1.4.0 - complément du thème
+/* SÉANCE pour Home Assistant 1.4.1 - complément du thème
    - la même barre flottante en bas sur toutes les pages, sur téléphone
    - Paramètres : fond coloré, cartes arrondies, onglets en capsules
    - grands interrupteurs façon iOS, police Séance dans les fenêtres
@@ -420,6 +420,7 @@ class BackDrag {
 }
 
 /* --- Suivi du doigt --- */
+const EDGE = 20;
 let gesture;
 
 const onMove = (ev) => {
@@ -434,13 +435,13 @@ const onMove = (ev) => {
   if (!gesture.drag) {
     if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
     /* Défilement vertical, ou sens sans action : on laisse la page faire */
-    if (Math.abs(dx) < Math.abs(dy) * 1.4 || !ev.cancelable || !(gesture.drag = startDrag(dx > 0))) {
+    if (Math.abs(dx) < Math.abs(dy) * 1.1 || !(gesture.drag = startDrag(dx > 0))) {
       stop();
       return;
     }
     gesture.offset = dx;
   }
-  ev.preventDefault();
+  if (ev.cancelable) ev.preventDefault();
   gesture.samples.push([ev.timeStamp, clientX]);
   if (gesture.samples.length > 6) gesture.samples.shift();
   gesture.dx = dx - gesture.offset;
@@ -467,7 +468,6 @@ const startDrag = (toRight) => {
 };
 
 const stop = () => {
-  window.removeEventListener("touchmove", onMove, { capture: true });
   gesture = undefined;
 };
 
@@ -487,11 +487,15 @@ window.addEventListener(
     if (gesture) finish(true);
     if (!active || ev.touches.length !== 1 || !matchMedia("(max-width: 870px)").matches) return;
     const { clientX: x, clientY: y } = ev.touches[0];
+    /* Le bord gauche appartient au geste de l'app iPhone */
+    if (x < EDGE) return;
     gesture = { x, y, dx: 0, offset: 0, samples: [], path: ev.composedPath() };
-    window.addEventListener("touchmove", onMove, { capture: true, passive: false });
   },
   { capture: true, passive: true }
 );
+/* Branché en permanence : Safari sur iPhone ignore une écoute ajoutée une fois
+   le doigt posé, et garde le mouvement pour lui. */
+window.addEventListener("touchmove", onMove, { capture: true, passive: false });
 window.addEventListener(
   "touchend",
   (ev) => {

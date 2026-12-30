@@ -1,75 +1,38 @@
-# =====================================================================
-#  SÉANCE pour Home Assistant 1.5.1
-#  Aucune police ni image externe.
-#
-#  Installé par l'intégration Séance. Ne pas modifier ici : une mise à jour
-#  remplacerait le fichier. L'image de fond se choisit dans les réglages de
-#  l'intégration.
-#
-#  CARD-MOD est facultatif. Avec lui, en plus : onglets en capsules,
-#  barre flottante en bas sur les tableaux de bord, élément actif blanc dans
-#  le menu.
-#
-#  DEUX THÈMES
-#    Séance          verre dépoli
-#    Séance légère   sans flou, pour une vieille tablette murale
-#
-#  SOMMAIRE
-#    1. Réglages              5. Boutons, champs, interrupteurs
-#    2. Couleurs              6. États des entités
-#    3. Texte et arrondis     7. Card-mod
-#    4. Fond, barre, cartes
-# =====================================================================
-
 Séance:
-  # ===================================================================
-  #  1. RÉGLAGES - tout ce qui est fait pour être modifié
-  # ===================================================================
-  # Couleurs
   s-bg: "#000000"
   s-surface: "#1c1c1e"
   s-surface-raised: "#2c2c2e"
   s-text: "#f5f5f7"
   s-text-2: "rgba(235, 235, 245, .68)"
   s-text-3: "rgba(235, 235, 245, .42)"
-  s-link: "#4aa3ff"                       # liens, champ actif
-  s-positive: "#30d158"                   # petits interrupteurs
+  s-link: "#4aa3ff"
+  s-positive: "#30d158"
 
-  # Accent : boutons, curseurs, onglet actif. Écrire la couleur en
-  # hexadécimal aux DEUX endroits (s-accent et primary-color).
   s-accent: "#ffffff"
   primary-color: "#ffffff"
   s-accent-hover: "#d9d9de"
-  s-on-accent: "#000000"                  # texte posé sur l'accent
+  s-on-accent: "#000000"
 
-  # Verre dépoli
   s-glass: "rgba(44, 44, 48, .58)"
   s-glass-strong: "rgba(30, 30, 33, .82)"
   s-hairline: "rgba(255, 255, 255, .13)"
   s-glass-filter: "blur(28px) saturate(170%)"
   s-glass-filter-strong: "blur(40px) saturate(180%)"
 
-  # Fond des tableaux de bord, remplacé par l'image choisie s'il y en a une
   s-image: "radial-gradient(90% 80% at 78% 0%, #17818c 0%, #0c4a57 38%, transparent 76%), radial-gradient(70% 70% at 8% 12%, #0a3040, transparent 70%)"
   s-image-veil: "linear-gradient(180deg, rgba(0, 0, 0, .3), transparent 26%), linear-gradient(180deg, transparent 25%, rgba(0, 0, 0, .5) 65%, rgba(0, 0, 0, .74))"
 
-  # Fond des autres pages (Paramètres, historique...), avec l'intégration
   s-page: "linear-gradient(180deg, rgba(0, 0, 0, .45), rgba(0, 0, 0, .82) 45%, #000 90%), var(--s-image) center / cover no-repeat, #000"
 
-  # Arrondis
   s-radius-card: "20px"
   s-radius-panel: "26px"
 
   s-font: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI Variable Display", "Segoe UI", Roboto, "Noto Sans", sans-serif'
   s-easing: "cubic-bezier(.22, .8, .24, 1)"
 
-  # Le thème est sombre pour tout le monde, quel que soit l'appareil
   modes:
     dark: {}
 
-  # ===================================================================
-  #  2. COULEURS
-  # ===================================================================
   accent-color: "#4aa3ff"
   text-primary-color: "var(--s-on-accent)"
   text-accent-color: "#000000"
@@ -98,7 +61,6 @@ Séance:
   success-color: "#30d158"
   info-color: "#4aa3ff"
 
-  # Palette (icônes, graphiques, couleurs choisies sur les tuiles)
   red-color: "#ff453a"
   pink-color: "#ff375f"
   purple-color: "#bf5af2"
@@ -122,7 +84,6 @@ Séance:
   blue-grey-color: "#8ea3b5"
   disabled-color: "#48484a"
 
-  # Nuances de l'accent : des gris neutres, pour que l'accent reste blanc
   ha-color-primary-05: "#1c1c1e"
   ha-color-primary-10: "#2c2c2e"
   ha-color-primary-20: "#3a3a3c"
@@ -146,9 +107,6 @@ Séance:
   ha-color-surface-lower: "#000000"
   ha-color-on-surface-default: "var(--s-text)"
 
-  # ===================================================================
-  #  3. TEXTE ET ARRONDIS
-  # ===================================================================
   ha-font-family-body: "var(--s-font)"
   ha-font-family-heading: "var(--s-font)"
   ha-font-family-longform: "var(--s-font)"
@@ -164,11 +122,6 @@ Séance:
   ha-border-radius-lg: "12px"
   ha-border-radius-xl: "16px"
 
-  # ===================================================================
-  #  4. FOND, BARRE, MENU, CARTES, FENÊTRES
-  # ===================================================================
-  # Le « fixed » final, séparé par des espaces, est reconnu par Home Assistant :
-  # il garde alors l'image en place, y compris sur iPhone.
   lovelace-background: "var(--s-image-veil), var(--s-image) center / cover no-repeat, var(--s-bg) fixed"
 
   app-header-background-color: "rgba(0, 0, 0, .55)"
@@ -210,15 +163,10 @@ Séance:
   data-table-background-color: "#000000"
   markdown-code-background-color: "rgba(255, 255, 255, .1)"
 
-  # ===================================================================
-  #  5. BOUTONS, CHAMPS, INTERRUPTEURS
-  # ===================================================================
-  # Boutons pleins : accent et texte foncé
   ha-color-fill-primary-loud-resting: "var(--s-accent)"
   ha-color-fill-primary-loud-hover: "var(--s-accent-hover)"
   ha-color-fill-primary-loud-active: "var(--s-accent-hover)"
   ha-color-on-primary-loud: "var(--s-on-accent)"
-  # Boutons discrets : verre clair
   ha-color-fill-primary-normal-resting: "rgba(255, 255, 255, .14)"
   ha-color-fill-primary-normal-hover: "rgba(255, 255, 255, .24)"
   ha-color-fill-primary-normal-active: "rgba(255, 255, 255, .2)"
@@ -242,7 +190,6 @@ Séance:
   ha-color-on-neutral-normal: "var(--s-text)"
   ha-color-on-neutral-quiet: "var(--s-text-2)"
 
-  # Champs
   ha-color-form-background: "rgba(255, 255, 255, .1)"
   ha-color-form-background-hover: "rgba(255, 255, 255, .14)"
   ha-color-form-background-disabled: "rgba(255, 255, 255, .05)"
@@ -254,7 +201,6 @@ Séance:
   input-hover-line-color: "rgba(255, 255, 255, .3)"
   input-dropdown-icon-color: "var(--s-text-2)"
 
-  # Interrupteurs verts, façon iOS
   ha-switch-width: "46px"
   ha-switch-size: "28px"
   ha-switch-thumb-size: "22px"
@@ -269,8 +215,6 @@ Séance:
   ha-switch-checked-thumb-background-color: "#ffffff"
   ha-switch-checked-thumb-border-color: "#ffffff"
 
-  # Grands interrupteurs des fenêtres, façon app Maison d'iOS.
-  # Demande l'intégration Séance ; sans elle, ils sont bleus.
   s-switch-on: "#ffffff"
   s-switch-icon: "#1c1c1e"
   s-switch-off: "rgba(255, 255, 255, .22)"
@@ -281,15 +225,11 @@ Séance:
   slider-track-color: "rgba(255, 255, 255, .2)"
   ha-slider-thumb-color: "#ffffff"
 
-  # Puces et badges
   ha-badge-border-radius: "99px"
   chip-background-color: "rgba(255, 255, 255, .13)"
   ha-assist-chip-filled-container-color: "rgba(255, 255, 255, .13)"
   ha-assist-chip-active-container-color: "rgba(255, 255, 255, .24)"
 
-  # ===================================================================
-  #  6. ÉTATS DES ENTITÉS
-  # ===================================================================
   state-icon-color: "var(--s-text-2)"
   state-inactive-color: "#98989f"
   state-active-color: "var(--amber-color)"
@@ -301,13 +241,8 @@ Séance:
   state-climate-cool-color: "var(--blue-color)"
   history-unknown-color: "#48484a"
 
-  # ===================================================================
-  #  7. CARD-MOD (facultatif)
-  #     card-mod-theme doit rester identique au nom du thème.
-  # ===================================================================
   card-mod-theme: "Séance"
 
-  # --- Barre du haut ---
   card-mod-root: |
     div:not(.edit-mode) > .header {
       background: linear-gradient(180deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .3) 58%, transparent);
@@ -331,7 +266,6 @@ Séance:
       letter-spacing: -.022em;
     }
 
-    /* Capsules : onglets au centre, boutons à droite */
     div:not(.edit-mode) > .header ha-tab-group,
     div:not(.edit-mode) > .header .action-items {
       box-sizing: border-box;
@@ -378,7 +312,6 @@ Séance:
       --ha-tab-active-text-color: var(--s-on-accent);
     }
 
-    /* Téléphone : tout passe dans une barre flottante en bas */
     .narrow:not(.edit-mode) > .header {
       top: auto;
       left: 0;
@@ -424,7 +357,6 @@ Séance:
       padding-bottom: calc(100px + var(--safe-area-inset-bottom, 0px) + var(--view-container-padding-bottom, 0px));
     }
 
-  # --- Menu latéral : l'élément actif est une capsule pleine ---
   card-mod-sidebar: |
     .menu {
       border-bottom: 0 !important;
@@ -448,7 +380,6 @@ Séance:
       display: none;
     }
 
-  # --- Cartes : titres, jauge, lecteur sans pochette, zoom au survol ---
   card-mod-card: |
     .card-header {
       font-weight: 700;

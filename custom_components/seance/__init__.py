@@ -1,9 +1,3 @@
-"""Séance : thème, complément chargé partout et page de connexion assortie.
-
-La connexion elle-même n'est pas modifiée : seule une feuille de style est
-ajoutée à la page. En cas de problème, la page d'origine est servie.
-"""
-
 import logging
 from pathlib import Path
 from typing import Any
@@ -29,12 +23,10 @@ DEFAULTS = ("frontend_default_theme", "frontend_default_dark_theme")
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Installer le thème, le complément et la page de connexion."""
     data = hass.data.setdefault(DOMAIN, {})
     image = entry.options.get(CONF_IMAGE)
     data["image"] = image
 
-    # Les adresses ne peuvent être créées qu'une fois par démarrage
     if "routes" not in data:
         data["routes"] = True
         await hass.http.async_register_static_paths(
@@ -47,7 +39,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             page = await hass.async_add_executor_job(_login_page)
             _replace_login(hass, page)
-        except Exception:  # noqa: BLE001 - ne jamais bloquer la connexion
+        except Exception:
             _LOGGER.exception("Page de connexion d'origine conservée")
     data["active"] = True
 
@@ -69,7 +61,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Retirer Séance ; la page de connexion redevient celle d'origine."""
     hass.data[DOMAIN]["active"] = False
     return True
 
@@ -85,11 +76,6 @@ def _add_themes(
     themes: dict[str, Any],
     saved: dict[str, Any],
 ) -> None:
-    """Ajouter les thèmes, et les remettre quand Home Assistant les recharge.
-
-    Home Assistant oublie alors un thème par défaut absent des fichiers : on le
-    remet aussi, s'il s'agit de Séance.
-    """
     defaults = {key: saved.get(key) for key in DEFAULTS}
 
     @callback
@@ -120,7 +106,6 @@ def _add_themes(
 
 
 async def _script(_request: web.Request) -> web.FileResponse:
-    """Servir le complément, en demandant de vérifier s'il a changé."""
     return web.FileResponse(
         FOLDER / "seance.js",
         headers={
@@ -131,8 +116,6 @@ async def _script(_request: web.Request) -> web.FileResponse:
 
 
 def _image(hass: HomeAssistant):
-    """Servir l'image choisie, et seulement elle."""
-
     async def handler(request: web.Request) -> web.StreamResponse:
         name = hass.data[DOMAIN].get("image")
         if not name or request.match_info["name"] != name:
@@ -149,8 +132,7 @@ def _image(hass: HomeAssistant):
 
 
 def _login_page() -> str:
-    """Lire la page de connexion de Home Assistant."""
-    import hass_frontend  # noqa: PLC0415
+    import hass_frontend
 
     page = (Path(hass_frontend.where()) / "authorize.html").read_text("utf-8")
     if "</head>" not in page:
@@ -159,8 +141,6 @@ def _login_page() -> str:
 
 
 def _replace_login(hass: HomeAssistant, page: str) -> None:
-    """Ajouter la feuille de style à la page de connexion."""
-
     async def handler(_request: web.Request) -> web.Response:
         data = hass.data[DOMAIN]
         extra = ""
@@ -174,7 +154,6 @@ def _replace_login(hass: HomeAssistant, page: str) -> None:
             headers={"Cache-Control": "no-cache"},
         )
 
-    # Home Assistant a déjà créé cette adresse : on change ce qu'elle sert
     routes = [
         route
         for route in hass.http.app.router.routes()
@@ -185,4 +164,4 @@ def _replace_login(hass: HomeAssistant, page: str) -> None:
     if not routes:
         raise LookupError("page de connexion introuvable")
     for route in routes:
-        route._handler = handler  # noqa: SLF001
+        route._handler = handler

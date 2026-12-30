@@ -1,5 +1,3 @@
-"""Installation et réglages de Séance depuis l'interface."""
-
 from pathlib import Path
 import shutil
 from typing import Any
@@ -37,7 +35,6 @@ IMAGE = {vol.Optional(CONF_IMAGE): FileSelector(FileSelectorConfig(accept="image
 
 
 def _kind(path: Path) -> str | None:
-    """Reconnaître l'image à son contenu, pas à son nom."""
     with path.open("rb") as file:
         head = file.read(12)
     if head.startswith(b"\xff\xd8\xff"):
@@ -55,7 +52,6 @@ def _clear(hass: HomeAssistant) -> None:
 
 
 def _save(hass: HomeAssistant, file_id: str) -> str | None:
-    """Garder l'image envoyée et retirer la précédente."""
     with process_uploaded_file(hass, file_id) as path:
         if (kind := _kind(path)) is None:
             return None
@@ -68,14 +64,11 @@ def _save(hass: HomeAssistant, file_id: str) -> str | None:
 
 
 class SeanceConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Installation."""
-
     VERSION = 1
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Proposer une image de fond, facultative."""
         errors = {}
         if user_input is not None:
             options = {}
@@ -94,17 +87,13 @@ class SeanceConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
-        """Réglages."""
         return SeanceOptionsFlow()
 
 
 class SeanceOptionsFlow(OptionsFlow):
-    """Changer ou retirer l'image de fond."""
-
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Enregistrer le choix."""
         errors = {}
         if user_input is not None:
             options = dict(self.config_entry.options)

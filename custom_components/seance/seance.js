@@ -1,9 +1,3 @@
-/* SÉANCE pour Home Assistant 1.5.1 - complément du thème
-   - la même barre flottante en bas sur toutes les pages, sur téléphone
-   - Paramètres : fond coloré, cartes arrondies, onglets en capsules
-   - grands interrupteurs façon iOS, police Séance dans les fenêtres
-   Actif seulement avec le thème Séance ; réglages dans seance.yaml. */
-
 const PILL = `
   box-sizing: border-box;
   height: 60px;
@@ -138,8 +132,6 @@ const STYLES = {
   "ha-config-dashboard": settingsCards,
   "ha-config-system-navigation": settingsCards,
 
-  /* L'image reste en place quand la page défile. Safari sur iPhone ignore
-     « background-attachment: fixed », on fixe donc l'élément lui-même. */
   "hui-view-background": `
     @media (max-width: 870px) {
       :host {
@@ -154,7 +146,6 @@ const STYLES = {
 
   "ha-panel-todo": `
     @media (max-width: 870px) { .fab { bottom: ${SPACE}; } }`,
-  /* Carte : le panneau se pose au-dessus de la barre */
   "ha-snap-bottom-sheet": `
     .sheet {
       left: 12px;
@@ -180,14 +171,11 @@ const STYLES = {
     }`,
 };
 
-/* Les feuilles de style sont vidées quand un autre thème est choisi */
 const sheets = {};
 for (const name of Object.keys(STYLES)) sheets[name] = new CSSStyleSheet();
 const bodySheet = new CSSStyleSheet();
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, bodySheet];
 
-/* Le thème arrive en direct, mais pas ce fichier : quand l'intégration a été
-   mise à jour, on recharge la page, une seule fois par version. */
 const mine = new URL(import.meta.url).searchParams.get("v");
 const reloadIfOutdated = (current) => {
   if (!mine || !current || current === mine) return;
@@ -212,7 +200,6 @@ const refresh = () => {
 refresh();
 new MutationObserver(refresh).observe(document.documentElement, { attributeFilter: ["style"] });
 
-/* Éléments déjà affichés quand ce fichier se charge */
 const adopt = (root, name) => {
   for (const el of root.querySelectorAll("*")) {
     if (!el.shadowRoot) continue;
@@ -232,12 +219,6 @@ for (const name of Object.keys(STYLES)) {
   });
 }
 
-/* =====================================================================
-   GESTES - sur téléphone, glisser vers la droite depuis n'importe où
-     - page principale : le volet s'ouvre en suivant le pouce
-     - sous-page ou fenêtre d'un appareil : retour
-   Glisser vers la gauche referme le volet.
-   ===================================================================== */
 const SLIDERS = new Set([
   "ha-control-slider", "ha-slider", "ha-control-switch", "ha-control-circular-slider",
   "ha-state-control-cover", "ha-hs-color-picker", "ha-map", "ha-code-editor", "ha-textarea",
@@ -250,7 +231,6 @@ const wait = (test, frames = 60) =>
     step();
   });
 
-/* Ce qui utilise déjà le glissement horizontal garde la priorité */
 const isBusy = (path, toRight) =>
   path.some((el) => {
     if (!(el instanceof Element)) return false;
@@ -268,7 +248,6 @@ const isVisible = (el) => {
 
 const SKIP = new Set(["ha-card", "ha-sidebar", "hui-view", "hui-section", "ha-data-table", "ha-svg-icon", "ha-icon"]);
 
-/* Bouton retour de la page affichée, sinon celui du volet */
 const findNavigation = (root) => {
   let menu;
   const search = (node) => {
@@ -297,13 +276,9 @@ const press = (el) => {
 
 const vibrate = (type) => window.dispatchEvent(new CustomEvent("haptic", { detail: type }));
 
-/* --- Volet --- */
 const getMain = () => document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main");
 const getDrawer = () => getMain()?.shadowRoot?.querySelector("ha-drawer");
 
-/* Pendant le geste, le volet glisse sans être vraiment ouvert : ouvrir sa
-   fenêtre rend la page inactive, et l'iPhone cesse alors de suivre le doigt.
-   L'ouverture réelle se fait une fois le doigt levé. */
 class DrawerDrag {
   constructor(drawer, opening) {
     this.drawer = drawer;
@@ -333,7 +308,6 @@ class DrawerDrag {
     if (this.shade) this.shade.style.opacity = this.progress;
   }
 
-  /* Une seule mise à jour par image affichée */
   move(dx) {
     this.next = this.start + dx / this.width;
     this.frame ??= requestAnimationFrame(() => {
@@ -354,7 +328,6 @@ class DrawerDrag {
     const flick = !cancelled && Math.abs(speed) > level.flick && Math.abs(dx) > level.min;
     const open = flick ? speed > 0 : this.progress > (this.start ? 1 - level.open : level.open);
     await this.settle(open ? 1 : 0, flick ? Math.abs(speed) : 0);
-    /* Passage de relais invisible au vrai volet */
     if (open !== !this.opening) {
       this.modal.style.setProperty("--show-duration", "1ms");
       this.modal.style.setProperty("--hide-duration", "1ms");
@@ -389,7 +362,6 @@ class DrawerDrag {
   }
 }
 
-/* --- Retour --- */
 class BackDrag {
   constructor(button, y, above) {
     this.button = button;
@@ -433,11 +405,7 @@ class BackDrag {
   }
 }
 
-/* --- Suivi du doigt --- */
 const EDGE = 20;
-/* start : distance avant de réagir (px) ; angle : combien le geste doit être
-   horizontal ; open : part du volet à dépasser ; flick : vitesse d'un coup
-   rapide (px/ms) et sa distance minimale ; back : distance du retour (px) */
 const LEVELS = {
   low: { start: 24, angle: 2.2, open: 0.58, flick: 0.8, min: 80, back: 120 },
   normal: { start: 16, angle: 1.6, open: 0.42, flick: 0.5, min: 50, back: 90 },
@@ -456,10 +424,8 @@ const onMove = (ev) => {
   const dx = clientX - gesture.x;
   const dy = clientY - gesture.y;
   if (!gesture.drag) {
-    /* Dès que le doigt part surtout vers le haut ou le bas, c'est un défilement */
     const vertical = Math.abs(dy) > 9 && Math.abs(dx) < Math.abs(dy) * level.angle;
     if (!vertical && Math.abs(dx) < level.start) {
-      /* Déjà horizontal : on le réserve, pour que la page ne défile pas dessous */
       if (Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy) * level.angle) {
         gesture.busy ??= isBusy(gesture.path, dx > 0);
         if (!gesture.busy && ev.cancelable) ev.preventDefault();
@@ -486,7 +452,6 @@ const startDrag = (toRight) => {
   if (!drawer || drawer.type !== "modal" || drawer.direction === "rtl") return undefined;
   if (drawer.open) return toRight ? undefined : new DrawerDrag(drawer, false);
   if (!toRight) return undefined;
-  /* Fenêtre d'un appareil : sa flèche retour, ou sa croix */
   const info = path.find((el) => el.localName === "ha-more-info-dialog");
   if (info) {
     const button = [...info.shadowRoot.querySelectorAll('[slot="headerNavigationIcon"]')].find(isVisible);
@@ -518,7 +483,6 @@ window.addEventListener(
     if (gesture) finish(true);
     if (!active || ev.touches.length !== 1 || !matchMedia("(max-width: 870px)").matches) return;
     const { clientX: x, clientY: y } = ev.touches[0];
-    /* Le bord gauche appartient au geste de l'app iPhone */
     if (x < EDGE) return;
     level = LEVELS[document.documentElement.style.getPropertyValue("--s-gestures").trim()];
     if (!level) return;
@@ -526,8 +490,6 @@ window.addEventListener(
   },
   { capture: true, passive: true }
 );
-/* Branché en permanence : Safari sur iPhone ignore une écoute ajoutée une fois
-   le doigt posé, et garde le mouvement pour lui. */
 window.addEventListener("touchmove", onMove, { capture: true, passive: false });
 window.addEventListener(
   "touchend",

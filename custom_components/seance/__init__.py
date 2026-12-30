@@ -18,7 +18,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 from homeassistant.util.yaml import load_yaml_dict
 
-from .const import CONF_GESTURES, CONF_IMAGE, DOMAIN, IMAGE_FOLDER, IMAGE_TYPES, LIGHT, VERSION
+from .const import CONF_GESTURES, CONF_IMAGE, DOMAIN, IMAGE_FOLDER, IMAGE_TYPES, VERSION
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,7 +55,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(lambda: remove_extra_js_url(hass, SCRIPT))
 
     themes = await hass.async_add_executor_job(load_yaml_dict, str(FOLDER / "theme.yaml"))
-    themes["Séance légère"] = {**themes["Séance"], **LIGHT}
     for theme in themes.values():
         theme["s-version"] = VERSION
         theme["s-gestures"] = entry.options.get(CONF_GESTURES, "normal")

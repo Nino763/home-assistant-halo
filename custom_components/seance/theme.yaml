@@ -1,5 +1,5 @@
 # =====================================================================
-#  SÉANCE for Home Assistant 1.5.1
+#  SÉANCE for Home Assistant 1.5.2
 #  No external fonts or images.
 #
 #  Installed by the Séance integration. Do not edit here: an update would
@@ -8,10 +8,6 @@
 #
 #  CARD-MOD is optional. It adds capsule tabs, a floating bottom bar on
 #  dashboards and a white active item in the sidebar.
-#
-#  TWO THEMES
-#    Séance          frosted glass
-#    Séance légère   no blur, for an old wall tablet
 #
 #  CONTENTS
 #    1. Settings              5. Buttons, fields, switches

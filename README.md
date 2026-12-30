@@ -23,8 +23,6 @@ A cinematic frosted-glass theme for Home Assistant, with no external fonts or re
 
 The background image and gesture sensitivity can be changed from the integration's gear icon, without a restart. The image is visible to anyone who opens the sign-in page.
 
-**Séance légère** is the same theme without blur, for slow devices.
-
 ## Compatibility
 
 Tested with Home Assistant 2026.12.4 and card-mod 4.2.1 in Chromium.

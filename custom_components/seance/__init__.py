@@ -48,7 +48,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             page = await hass.async_add_executor_job(_login_page)
             _replace_login(hass, page)
         except Exception:  # noqa: BLE001 - never block sign-in
-            _LOGGER.exception("Page de connexion d'origine conservée")
+            _LOGGER.exception("Original sign-in page kept")
     data["active"] = True
 
     add_extra_js_url(hass, SCRIPT)
@@ -154,7 +154,7 @@ def _login_page() -> str:
 
     page = (Path(hass_frontend.where()) / "authorize.html").read_text("utf-8")
     if "</head>" not in page:
-        raise ValueError("page de connexion inattendue")
+        raise ValueError("unexpected sign-in page")
     return page
 
 
@@ -183,6 +183,6 @@ def _replace_login(hass: HomeAssistant, page: str) -> None:
         and route.method == "GET"
     ]
     if not routes:
-        raise LookupError("page de connexion introuvable")
+        raise LookupError("sign-in page not found")
     for route in routes:
         route._handler = handler  # noqa: SLF001

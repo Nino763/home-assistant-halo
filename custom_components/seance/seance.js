@@ -1,4 +1,4 @@
-/* SÉANCE pour Home Assistant 1.2 - complément du thème
+/* SÉANCE pour Home Assistant 1.3.1 - complément du thème
    - la même barre flottante en bas sur toutes les pages, sur téléphone
    - Paramètres : fond coloré, cartes arrondies, onglets en capsules
    - grands interrupteurs façon iOS, police Séance dans les fenêtres
@@ -137,6 +137,20 @@ const STYLES = {
 
   "ha-config-dashboard": settingsCards,
   "ha-config-system-navigation": settingsCards,
+
+  /* L'image reste en place quand la page défile. Safari sur iPhone ignore
+     « background-attachment: fixed », on fixe donc l'élément lui-même. */
+  "hui-view-background": `
+    @media (max-width: 870px) {
+      :host {
+        position: fixed !important;
+        inset: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100lvh;
+        background-attachment: scroll !important;
+      }
+    }`,
 
   "ha-panel-todo": `
     @media (max-width: 870px) { .fab { bottom: ${SPACE}; } }`,

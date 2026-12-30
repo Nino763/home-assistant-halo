@@ -1,5 +1,5 @@
 # =====================================================================
-#  SÉANCE pour Home Assistant 1.3
+#  SÉANCE pour Home Assistant 1.3.1
 #  Adaptation du thème Jellyfin « Séance » (github.com/Nino763/jellyfin-seance)
 #  Aucune police ni image externe.
 #
@@ -52,7 +52,7 @@ Séance:
 
   # Fond des tableaux de bord, remplacé par l'image choisie s'il y en a une
   s-image: "radial-gradient(90% 80% at 78% 0%, #17818c 0%, #0c4a57 38%, transparent 76%), radial-gradient(70% 70% at 8% 12%, #0a3040, transparent 70%)"
-  s-image-veil: "linear-gradient(180deg, rgba(0, 0, 0, .3), transparent 26%), linear-gradient(180deg, transparent 20%, rgba(0, 0, 0, .72) 62%, #000 96%)"
+  s-image-veil: "linear-gradient(180deg, rgba(0, 0, 0, .3), transparent 26%), linear-gradient(180deg, transparent 25%, rgba(0, 0, 0, .5) 65%, rgba(0, 0, 0, .74))"
 
   # Fond des autres pages (Paramètres, historique...), avec l'intégration
   s-page: "linear-gradient(180deg, rgba(0, 0, 0, .45), rgba(0, 0, 0, .82) 45%, #000 90%), var(--s-image) center / cover no-repeat, #000"

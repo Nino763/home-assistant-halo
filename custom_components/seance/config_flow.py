@@ -1,4 +1,4 @@
-"""Séance setup and settings from the interface."""
+"""Halo setup and settings from the interface."""
 
 from pathlib import Path
 import shutil
@@ -67,7 +67,7 @@ def _save(hass: HomeAssistant, file_id: str) -> str | None:
         return name
 
 
-class SeanceConfigFlow(ConfigFlow, domain=DOMAIN):
+class HaloConfigFlow(ConfigFlow, domain=DOMAIN):
     """Setup."""
 
     VERSION = 1
@@ -86,7 +86,7 @@ class SeanceConfigFlow(ConfigFlow, domain=DOMAIN):
                 else:
                     errors[CONF_IMAGE] = "format"
             if not errors:
-                return self.async_create_entry(title="Séance", data={}, options=options)
+                return self.async_create_entry(title="Halo", data={}, options=options)
         return self.async_show_form(
             step_id="user", data_schema=vol.Schema(IMAGE), errors=errors
         )
@@ -95,10 +95,10 @@ class SeanceConfigFlow(ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Settings."""
-        return SeanceOptionsFlow()
+        return HaloOptionsFlow()
 
 
-class SeanceOptionsFlow(OptionsFlow):
+class HaloOptionsFlow(OptionsFlow):
     """Change or remove the background image."""
 
     async def async_step_init(

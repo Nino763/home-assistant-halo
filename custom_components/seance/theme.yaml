@@ -1,8 +1,8 @@
 # =====================================================================
-#  SÉANCE for Home Assistant 1.5.3
+#  HALO for Home Assistant 1.6.0
 #  No external fonts or images.
 #
-#  Installed by the Séance integration. Do not edit here: an update would
+#  Installed by the Halo integration. Do not edit here: an update would
 #  replace the file. The background image is chosen in the integration's
 #  settings.
 #
@@ -16,7 +16,7 @@
 #    4. Background, bar, cards
 # =====================================================================
 
-Séance:
+Halo:
   # ===================================================================
   #  1. SETTINGS - everything meant to be customized
   # ===================================================================
@@ -265,7 +265,7 @@ Séance:
   ha-switch-checked-thumb-border-color: "#ffffff"
 
   # Large switches in dialogs, like the iOS Home app.
-  # Requires the Séance integration; without it, they are blue.
+  # Requires the Halo integration; without it, they are blue.
   s-switch-on: "#ffffff"
   s-switch-icon: "#1c1c1e"
   s-switch-off: "rgba(255, 255, 255, .22)"
@@ -300,7 +300,7 @@ Séance:
   #  7. CARD-MOD (optional)
   #     card-mod-theme must stay identical to the theme name.
   # ===================================================================
-  card-mod-theme: "Séance"
+  card-mod-theme: "Halo"
 
   # --- Top bar ---
   card-mod-root: |

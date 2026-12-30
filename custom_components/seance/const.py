@@ -1,7 +1,7 @@
-"""Séance constants."""
+"""Halo constants."""
 
 DOMAIN = "seance"
-VERSION = "1.5.3"
+VERSION = "1.6.0"
 
 CONF_IMAGE = "image"
 CONF_REMOVE = "remove"

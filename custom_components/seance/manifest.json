@@ -1,6 +1,6 @@
 {
   "domain": "seance",
-  "name": "Séance",
+  "name": "Halo",
   "codeowners": ["@Nino763"],
   "config_flow": true,
   "dependencies": ["file_upload", "frontend", "http"],
@@ -10,5 +10,5 @@
   "issue_tracker": "https://github.com/Nino763/home-assistant-seance/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.5.3"
+  "version": "1.6.0"
 }

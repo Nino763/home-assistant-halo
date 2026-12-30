@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Séance",
+        "title": "Halo",
         "description": "This installs the theme, the menus and the sign-in page. You can pick a background image now or later. Anyone who opens your sign-in page can see it.",
         "data": {
           "image": "Background image (optional)"
@@ -16,7 +16,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Séance settings",
+        "title": "Halo settings",
         "description": "Changes apply right away, no restart needed.",
         "data": {
           "gestures": "Thumb gestures",

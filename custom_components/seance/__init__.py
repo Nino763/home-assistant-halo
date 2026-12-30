@@ -1,4 +1,4 @@
-"""Séance: theme, companion script loaded everywhere and matching sign-in page.
+"""Halo: theme, companion script loaded everywhere and matching sign-in page.
 
 The sign-in process itself is not modified: only a stylesheet is added to the
 page. If anything goes wrong, the original page is served.
@@ -68,7 +68,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Remove Séance; the original sign-in page comes back."""
+    """Remove Halo; the original sign-in page comes back."""
     hass.data[DOMAIN]["active"] = False
     return True
 
@@ -87,7 +87,7 @@ def _add_themes(
     """Add the themes, and add them again when Home Assistant reloads them.
 
     Home Assistant then forgets a default theme that is missing from the files:
-    it is restored too, if it is Séance.
+    it is restored too, if it is Halo.
     """
     defaults = {key: saved.get(key) for key in DEFAULTS}
 

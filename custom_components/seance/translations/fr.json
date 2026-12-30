@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Séance",
+        "title": "Halo",
         "description": "Le thème, les menus et la page de connexion seront installés. Tu peux choisir une image de fond maintenant ou plus tard. Elle sera visible par toute personne qui ouvre ta page de connexion.",
         "data": {
           "image": "Image de fond (facultatif)"
@@ -16,7 +16,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Réglages de Séance",
+        "title": "Réglages de Halo",
         "description": "Les changements s'appliquent tout de suite, sans redémarrer.",
         "data": {
           "gestures": "Gestes au pouce",

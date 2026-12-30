@@ -1,8 +1,8 @@
-/* SÉANCE for Home Assistant 1.5.3 - companion script for the theme
+/* HALO for Home Assistant 1.6.0 - companion script for the theme
    - the same floating bottom bar on every page, on phones
    - Settings: colored background, rounded cards, capsule tabs
-   - large iOS-style switches, Séance font in dialogs
-   Only active with the Séance theme; its settings are in theme.yaml. */
+   - large iOS-style switches, Halo font in dialogs
+   Only active with the Halo theme; its settings are in theme.yaml. */
 
 const PILL = `
   box-sizing: border-box;
@@ -203,7 +203,7 @@ const reloadIfOutdated = (current) => {
 let active;
 const refresh = () => {
   reloadIfOutdated(document.documentElement.style.getPropertyValue("--s-version").trim());
-  const now = document.documentElement.style.getPropertyValue("--card-mod-theme").includes("Séance");
+  const now = document.documentElement.style.getPropertyValue("--card-mod-theme").includes("Halo");
   if (now === active) return;
   active = now;
   for (const name of Object.keys(STYLES)) sheets[name].replaceSync(now ? STYLES[name] : "");

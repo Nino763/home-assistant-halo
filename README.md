@@ -4,6 +4,7 @@ Un thème cinéma en verre dépoli, adapté du thème Jellyfin [Séance](https:/
 
 - La même barre flottante en bas sur toutes les pages, sur téléphone
 - Paramètres, menus et fenêtres assortis
+- Gestes au pouce : glisser vers la droite, depuis n'importe où, ouvre le volet ou revient en arrière
 - Page de connexion en verre, avec ton image de fond
 - Grands interrupteurs façon iOS
 - Aucune police ni ressource externe

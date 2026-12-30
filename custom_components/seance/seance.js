@@ -1,4 +1,4 @@
-/* SÉANCE pour Home Assistant 1.3.3 - complément du thème
+/* SÉANCE pour Home Assistant 1.4.0 - complément du thème
    - la même barre flottante en bas sur toutes les pages, sur téléphone
    - Paramètres : fond coloré, cartes arrondies, onglets en capsules
    - grands interrupteurs façon iOS, police Séance dans les fenêtres
@@ -231,3 +231,273 @@ for (const name of Object.keys(STYLES)) {
     adopt(document, name);
   });
 }
+
+/* =====================================================================
+   GESTES - sur téléphone, glisser vers la droite depuis n'importe où
+     - page principale : le volet s'ouvre en suivant le pouce
+     - sous-page ou fenêtre d'un appareil : retour
+   Glisser vers la gauche referme le volet.
+   ===================================================================== */
+const SLIDERS = new Set([
+  "ha-control-slider", "ha-slider", "ha-control-switch", "ha-control-circular-slider",
+  "ha-state-control-cover", "ha-hs-color-picker", "ha-map", "ha-code-editor", "ha-textarea",
+  "ha-bar-media-player", "ha-image-cropper-dialog", "input", "textarea", "wa-slider",
+]);
+const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+const wait = (test, frames = 60) =>
+  new Promise((done) => {
+    const step = () => (test() || frames-- <= 0 ? done(test()) : requestAnimationFrame(step));
+    step();
+  });
+
+/* Ce qui utilise déjà le glissement horizontal garde la priorité */
+const isBusy = (path, toRight) =>
+  path.some((el) => {
+    if (!(el instanceof Element)) return false;
+    if (SLIDERS.has(el.localName) || el.isContentEditable) return true;
+    if (el.localName === "ha-chart-base") return Boolean(el._isZoomed);
+    if (el.scrollWidth <= el.clientWidth + 4) return false;
+    if (!/auto|scroll/.test(getComputedStyle(el).overflowX)) return false;
+    return toRight ? el.scrollLeft > 2 : el.scrollLeft < el.scrollWidth - el.clientWidth - 2;
+  });
+
+const isVisible = (el) => {
+  const box = el.getBoundingClientRect();
+  return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden";
+};
+
+/* Bouton retour de la page affichée, sinon celui du volet */
+const findNavigation = (root) => {
+  let menu;
+  const search = (node) => {
+    for (const el of node.querySelectorAll("*")) {
+      if (el.localName === "ha-icon-button-arrow-prev" && isVisible(el)) return el;
+      if (el.localName === "ha-menu-button" && isVisible(el)) menu = el;
+      const found = el.shadowRoot && search(el.shadowRoot);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const back = search(root);
+  return { back, menu };
+};
+
+const press = (el) => {
+  let target = el;
+  while (target.shadowRoot) {
+    const inner = target.shadowRoot.querySelector("a[href], button, ha-icon-button, ha-button");
+    if (!inner) break;
+    target = inner;
+  }
+  target.click();
+};
+
+const vibrate = (type) => window.dispatchEvent(new CustomEvent("haptic", { detail: type }));
+
+/* --- Volet --- */
+const getMain = () => document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main");
+const getDrawer = () => getMain()?.shadowRoot?.querySelector("ha-drawer");
+
+class DrawerDrag {
+  constructor(drawer, opening) {
+    this.drawer = drawer;
+    this.modal = drawer.shadowRoot.querySelector("wa-drawer");
+    this.dialog = this.modal.shadowRoot.querySelector("dialog");
+    this.progress = opening ? 0 : 1;
+    this.start = this.progress;
+    this.width = this.dialog.offsetWidth || 256;
+    this.animations = [];
+    drawer._resetSwipeTracking?.();
+    if (opening) this.toggle(true);
+    this.ready = wait(() => this.dialog.open).then((open) => {
+      if (!open) return false;
+      this.width = this.dialog.offsetWidth || this.width;
+      const options = { duration: 1000, fill: "both", easing: "linear" };
+      this.animations = [
+        this.dialog.animate(
+          [{ translate: "-100% 0", opacity: 1 }, { translate: "0 0", opacity: 1 }],
+          options
+        ),
+        this.dialog.animate([{ opacity: 0 }, { opacity: 1 }], { ...options, pseudoElement: "::backdrop" }),
+      ];
+      this.animations.forEach((animation) => animation.pause());
+      this.set(this.progress);
+      return true;
+    });
+  }
+
+  toggle(open) {
+    this.drawer.dispatchEvent(
+      new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true, detail: { open } })
+    );
+  }
+
+  set(progress) {
+    this.progress = clamp(progress);
+    for (const animation of this.animations) animation.currentTime = this.progress * 1000;
+  }
+
+  move(dx) {
+    this.set(this.start + dx / this.width);
+  }
+
+  async end(dx, speed, cancelled) {
+    if (!(await this.ready)) return;
+    const open =
+      Math.abs(speed) > 0.3 ? speed > 0 : this.progress > (cancelled ? 0.1 : this.start ? 0.6 : 0.35);
+    await this.settle(open ? 1 : 0, Math.abs(speed));
+    if (!open) {
+      this.modal.style.setProperty("--hide-duration", "1ms");
+      this.toggle(false);
+      await wait(() => !this.dialog.open);
+      this.modal.style.removeProperty("--hide-duration");
+    }
+    this.animations.forEach((animation) => animation.cancel());
+  }
+
+  settle(target, speed) {
+    const from = this.progress;
+    const distance = Math.abs(target - from);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduced ? 0 : clamp((distance * this.width * 2.2) / Math.max(speed, 0.6), 120, 340);
+    return new Promise((done) => {
+      const begin = performance.now();
+      const step = (now) => {
+        const t = duration ? clamp((now - begin) / duration) : 1;
+        this.set(from + (target - from) * (1 - (1 - t) ** 3));
+        if (t < 1) requestAnimationFrame(step);
+        else done();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+}
+
+/* --- Retour --- */
+class BackDrag {
+  static distance = 72;
+
+  constructor(button, y) {
+    this.button = button;
+    this.el = document.createElement("div");
+    this.el.innerHTML =
+      '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/></svg>';
+    this.el.style.cssText = `
+      position: fixed; inset: auto; left: 0; top: ${clamp(y - 26, 60, innerHeight - 120)}px;
+      display: grid; place-items: center; box-sizing: border-box; width: 52px; height: 52px;
+      margin: 0; padding: 0; border: 0; border-radius: 50%; overflow: hidden; pointer-events: none;
+      color: var(--s-text); background: var(--s-glass-strong); z-index: 99;
+      -webkit-backdrop-filter: var(--s-glass-filter); backdrop-filter: var(--s-glass-filter);
+      box-shadow: inset 0 0 0 .5px var(--s-hairline), 0 8px 30px rgba(0, 0, 0, .4);
+      transition: background .15s, color .15s;`;
+    this.el.setAttribute("aria-hidden", "true");
+    document.body.append(this.el);
+    if (this.el.showPopover) {
+      this.el.popover = "manual";
+      this.el.showPopover();
+    }
+    this.move(0);
+  }
+
+  move(dx) {
+    const progress = clamp(dx / BackDrag.distance);
+    const armed = progress >= 1;
+    this.el.style.transform = `translateX(${-56 + 74 * progress + clamp(dx - BackDrag.distance, 0, 200) * 0.08}px) scale(${0.7 + 0.3 * progress})`;
+    this.el.style.opacity = progress;
+    if (armed === this.armed) return;
+    if (armed) vibrate("light");
+    this.armed = armed;
+    this.el.style.background = armed ? "var(--s-accent)" : "var(--s-glass-strong)";
+    this.el.style.color = armed ? "var(--s-on-accent)" : "var(--s-text)";
+  }
+
+  end(dx, speed, cancelled) {
+    if (!cancelled && speed > -0.1 && (this.armed || (speed > 0.5 && dx > 32))) press(this.button);
+    this.el
+      .animate([{}, { transform: "translateX(-60px) scale(.7)", opacity: 0 }], { duration: 180, easing: "ease" })
+      .finished.finally(() => this.el.remove());
+  }
+}
+
+/* --- Suivi du doigt --- */
+let gesture;
+
+const onMove = (ev) => {
+  if (!gesture) return;
+  if (ev.touches.length > 1) {
+    finish(true);
+    return;
+  }
+  const { clientX, clientY } = ev.touches[0];
+  const dx = clientX - gesture.x;
+  const dy = clientY - gesture.y;
+  if (!gesture.drag) {
+    if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+    /* Défilement vertical, ou sens sans action : on laisse la page faire */
+    if (Math.abs(dx) < Math.abs(dy) * 1.4 || !ev.cancelable || !(gesture.drag = startDrag(dx > 0))) {
+      stop();
+      return;
+    }
+    gesture.offset = dx;
+  }
+  ev.preventDefault();
+  gesture.samples.push([ev.timeStamp, clientX]);
+  if (gesture.samples.length > 6) gesture.samples.shift();
+  gesture.dx = dx - gesture.offset;
+  gesture.drag.move(gesture.dx);
+};
+
+const startDrag = (toRight) => {
+  const { path, y } = gesture;
+  if (isBusy(path, toRight)) return undefined;
+  const drawer = getDrawer();
+  if (!drawer || drawer.type !== "modal" || drawer.direction === "rtl") return undefined;
+  if (drawer.open) return toRight ? undefined : new DrawerDrag(drawer, false);
+  if (!toRight) return undefined;
+  /* Fenêtre d'un appareil : sa flèche retour, ou sa croix */
+  const info = path.find((el) => el.localName === "ha-more-info-dialog");
+  if (info) {
+    const button = [...info.shadowRoot.querySelectorAll('[slot="headerNavigationIcon"]')].find(isVisible);
+    return button && new BackDrag(button, y);
+  }
+  if (path.some((el) => el.localName === "dialog" || el.popover)) return undefined;
+  const { back, menu } = findNavigation(drawer);
+  if (back) return new BackDrag(back, y);
+  return menu && new DrawerDrag(drawer, true);
+};
+
+const stop = () => {
+  window.removeEventListener("touchmove", onMove, { capture: true });
+  gesture = undefined;
+};
+
+const finish = (cancelled) => {
+  if (!gesture) return;
+  const { drag, dx, samples } = gesture;
+  stop();
+  if (!drag) return;
+  const [first, last] = [samples[0], samples[samples.length - 1]];
+  const speed = last[0] > first[0] ? (last[1] - first[1]) / (last[0] - first[0]) : 0;
+  drag.end(dx, speed, cancelled);
+};
+
+window.addEventListener(
+  "touchstart",
+  (ev) => {
+    if (gesture) finish(true);
+    if (!active || ev.touches.length !== 1 || !matchMedia("(max-width: 870px)").matches) return;
+    const { clientX: x, clientY: y } = ev.touches[0];
+    gesture = { x, y, dx: 0, offset: 0, samples: [], path: ev.composedPath() };
+    window.addEventListener("touchmove", onMove, { capture: true, passive: false });
+  },
+  { capture: true, passive: true }
+);
+window.addEventListener(
+  "touchend",
+  (ev) => {
+    if (gesture?.drag && gesture.samples.length) gesture.samples.push([ev.timeStamp, gesture.samples.at(-1)[1]]);
+    finish(false);
+  },
+  { capture: true, passive: true }
+);
+window.addEventListener("touchcancel", () => finish(true), { capture: true, passive: true });

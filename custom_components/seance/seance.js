@@ -1,4 +1,4 @@
-/* SÉANCE for Home Assistant 1.5.2 - companion script for the theme
+/* SÉANCE for Home Assistant 1.5.3 - companion script for the theme
    - the same floating bottom bar on every page, on phones
    - Settings: colored background, rounded cards, capsule tabs
    - large iOS-style switches, Séance font in dialogs

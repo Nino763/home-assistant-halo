@@ -1,35 +1,36 @@
-# Séance pour Home Assistant
+# Séance for Home Assistant
 
-Un thème cinéma en verre dépoli, adapté du thème Jellyfin [Séance](https://github.com/Nino763/jellyfin-seance).
+A cinematic frosted-glass theme for Home Assistant, with no external fonts or resources.
 
-- La même barre flottante en bas sur toutes les pages, sur téléphone
-- Paramètres, menus et fenêtres assortis
-- Gestes au pouce : glisser vers la droite, depuis n'importe où, ouvre le volet ou revient en arrière
-- Page de connexion en verre, avec ton image de fond
-- Grands interrupteurs façon iOS
-- Aucune police ni ressource externe
+*Séance* is French for a film screening.
+
+- The same floating bottom bar on every page, on phones
+- Matching settings pages, menus and dialogs
+- Thumb gestures: swiping right from anywhere opens the sidebar or goes back
+- Frosted-glass sign-in page, with an optional background image
+- Large iOS-style switches
 
 ## Installation
 
-1. **Paramètres > Marketplace > Ajouter depuis un lien** (HACS avant Home Assistant 2026.11) : `Nino763/home-assistant-seance`.
-2. Installer **Séance**, puis redémarrer Home Assistant.
-3. **Paramètres > Appareils et services > Ajouter une intégration > Séance**, et choisir une image de fond si tu veux.
-4. Choisir le thème **Séance** dans ton profil, puis fermer et rouvrir l'app.
+1. Open **Settings > Marketplace > Add from link** (HACS before Home Assistant 2026.11) and enter `Nino763/home-assistant-seance`.
+2. Install **Séance**, then restart Home Assistant.
+3. Open **Settings > Devices & services > Add integration > Séance**, and pick a background image if wanted.
+4. Select the **Séance** theme in the user profile, then close and reopen the app.
 
-[card-mod](https://github.com/thomasloven/lovelace-card-mod) est conseillé pour les onglets et le menu.
+[card-mod](https://github.com/thomasloven/lovelace-card-mod) is recommended for the tabs and the sidebar.
 
-## Réglages
+## Settings
 
-L'image et la sensibilité des gestes se changent dans la roue dentée de l'intégration, sans redémarrer. L'image est visible par toute personne qui ouvre la page de connexion.
+The background image and gesture sensitivity can be changed from the integration's gear icon, without a restart. The image is visible to anyone who opens the sign-in page.
 
-**Séance légère** est le même thème sans flou, pour les appareils lents.
+**Séance légère** is the same theme without blur, for slow devices.
 
-## Compatibilité
+## Compatibility
 
-Testé avec Home Assistant 2026.12.4 et card-mod 4.2.1, sous Chromium.
+Tested with Home Assistant 2026.12.4 and card-mod 4.2.1 in Chromium.
 
-La connexion elle-même n'est pas modifiée : seule une feuille de style est ajoutée à la page. Si l'ajout échoue au démarrage, la page d'origine est servie. Supprimer l'intégration remet tout comme avant.
+The sign-in process itself is not modified: only a stylesheet is added to the page. If this fails at startup, the original page is served. Removing the integration restores everything.
 
 ---
 
-Projet indépendant, non affilié à Home Assistant.
+Independent project, not affiliated with Home Assistant.

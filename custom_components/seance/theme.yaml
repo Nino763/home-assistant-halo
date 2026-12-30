@@ -1,6 +1,5 @@
 # =====================================================================
 #  SÉANCE pour Home Assistant 1.5.1
-#  Adaptation du thème Jellyfin « Séance » (github.com/Nino763/jellyfin-seance)
 #  Aucune police ni image externe.
 #
 #  Installé par l'intégration Séance. Ne pas modifier ici : une mise à jour
@@ -26,7 +25,7 @@ Séance:
   # ===================================================================
   #  1. RÉGLAGES - tout ce qui est fait pour être modifié
   # ===================================================================
-  # Couleurs, identiques au thème Jellyfin
+  # Couleurs
   s-bg: "#000000"
   s-surface: "#1c1c1e"
   s-surface-raised: "#2c2c2e"

@@ -1,5 +1,4 @@
-/* SÉANCE - page de connexion de Home Assistant
-   Reprend la carte en verre de la connexion Jellyfin. */
+/* SÉANCE - page de connexion de Home Assistant */
 html {
   --s-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter",
     "Segoe UI Variable Display", "Segoe UI", Roboto, "Noto Sans", sans-serif;
@@ -40,7 +39,7 @@ html {
   --ha-color-form-background-hover: rgba(255, 255, 255, .14) !important;
 }
 
-/* Image de fond, floutée comme sur Jellyfin */
+/* Image de fond floutée */
 html::before {
   content: "";
   position: fixed;

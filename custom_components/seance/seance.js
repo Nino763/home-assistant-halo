@@ -1,4 +1,4 @@
-/* SÉANCE pour Home Assistant 1.5.0 - complément du thème
+/* SÉANCE pour Home Assistant 1.5.1 - complément du thème
    - la même barre flottante en bas sur toutes les pages, sur téléphone
    - Paramètres : fond coloré, cartes arrondies, onglets en capsules
    - grands interrupteurs façon iOS, police Séance dans les fenêtres
@@ -266,6 +266,8 @@ const isVisible = (el) => {
   return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden";
 };
 
+const SKIP = new Set(["ha-card", "ha-sidebar", "hui-view", "hui-section", "ha-data-table", "ha-svg-icon", "ha-icon"]);
+
 /* Bouton retour de la page affichée, sinon celui du volet */
 const findNavigation = (root) => {
   let menu;
@@ -273,7 +275,8 @@ const findNavigation = (root) => {
     for (const el of node.querySelectorAll("*")) {
       if (el.localName === "ha-icon-button-arrow-prev" && isVisible(el)) return el;
       if (el.localName === "ha-menu-button" && isVisible(el)) menu = el;
-      const found = el.shadowRoot && search(el.shadowRoot);
+      if (!el.shadowRoot || SKIP.has(el.localName)) continue;
+      const found = search(el.shadowRoot);
       if (found) return found;
     }
     return undefined;
@@ -298,31 +301,44 @@ const vibrate = (type) => window.dispatchEvent(new CustomEvent("haptic", { detai
 const getMain = () => document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main");
 const getDrawer = () => getMain()?.shadowRoot?.querySelector("ha-drawer");
 
+/* Pendant le geste, le volet glisse sans être vraiment ouvert : ouvrir sa
+   fenêtre rend la page inactive, et l'iPhone cesse alors de suivre le doigt.
+   L'ouverture réelle se fait une fois le doigt levé. */
 class DrawerDrag {
   constructor(drawer, opening) {
     this.drawer = drawer;
+    this.opening = opening;
     this.modal = drawer.shadowRoot.querySelector("wa-drawer");
     this.dialog = this.modal.shadowRoot.querySelector("dialog");
-    this.progress = opening ? 0 : 1;
-    this.start = this.progress;
-    this.width = this.dialog.offsetWidth || 256;
-    this.animations = [];
+    this.start = opening ? 0 : 1;
     drawer._resetSwipeTracking?.();
-    if (opening) this.toggle(true);
-    this.ready = wait(() => this.dialog.open).then((open) => {
-      if (!open) return false;
-      this.width = this.dialog.offsetWidth || this.width;
-      const options = { duration: 1000, fill: "both", easing: "linear" };
-      this.animations = [
-        this.dialog.animate(
-          [{ translate: "-100% 0", opacity: 1 }, { translate: "0 0", opacity: 1 }],
-          options
-        ),
-        this.dialog.animate([{ opacity: 0 }, { opacity: 1 }], { ...options, pseudoElement: "::backdrop" }),
-      ];
-      this.animations.forEach((animation) => animation.pause());
-      this.set(this.progress);
-      return true;
+    if (opening) {
+      this.modal.style.display = "block";
+      this.dialog.style.cssText = `
+        position: fixed; inset: 0 auto 0 0; z-index: 60; display: flex; margin: 0;
+        height: 100%; max-height: 100%; overflow: hidden; animation: none;`;
+      this.shade = document.createElement("div");
+      this.shade.style.cssText =
+        "position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, .45); will-change: opacity;";
+      this.modal.shadowRoot.append(this.shade);
+    }
+    this.dialog.style.willChange = "translate";
+    this.width = this.dialog.offsetWidth || 256;
+    this.draw(this.start);
+  }
+
+  draw(progress) {
+    this.progress = clamp(progress);
+    this.dialog.style.translate = `${(this.progress - 1) * this.width}px 0`;
+    if (this.shade) this.shade.style.opacity = this.progress;
+  }
+
+  /* Une seule mise à jour par image affichée */
+  move(dx) {
+    this.next = this.start + dx / this.width;
+    this.frame ??= requestAnimationFrame(() => {
+      this.frame = undefined;
+      this.draw(this.next);
     });
   }
 
@@ -332,39 +348,39 @@ class DrawerDrag {
     );
   }
 
-  set(progress) {
-    this.progress = clamp(progress);
-    for (const animation of this.animations) animation.currentTime = this.progress * 1000;
-  }
-
-  move(dx) {
-    this.set(this.start + dx / this.width);
-  }
-
   async end(dx, speed, cancelled) {
-    if (!(await this.ready)) return;
+    cancelAnimationFrame(this.frame);
+    if (this.next !== undefined) this.draw(this.next);
     const flick = !cancelled && Math.abs(speed) > level.flick && Math.abs(dx) > level.min;
     const open = flick ? speed > 0 : this.progress > (this.start ? 1 - level.open : level.open);
-    await this.settle(open ? 1 : 0, Math.abs(speed));
-    if (!open) {
+    await this.settle(open ? 1 : 0, flick ? Math.abs(speed) : 0);
+    /* Passage de relais invisible au vrai volet */
+    if (open !== !this.opening) {
+      this.modal.style.setProperty("--show-duration", "1ms");
       this.modal.style.setProperty("--hide-duration", "1ms");
-      this.toggle(false);
-      await wait(() => !this.dialog.open);
-      this.modal.style.removeProperty("--hide-duration");
+      this.toggle(open);
+      await wait(() => this.dialog.open === open);
     }
-    this.animations.forEach((animation) => animation.cancel());
+    this.dialog.style.cssText = "";
+    this.modal.style.removeProperty("display");
+    this.shade?.remove();
+    setTimeout(() => {
+      this.modal.style.removeProperty("--show-duration");
+      this.modal.style.removeProperty("--hide-duration");
+    }, 60);
   }
 
   settle(target, speed) {
     const from = this.progress;
-    const distance = Math.abs(target - from);
+    const distance = Math.abs(target - from) * this.width;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduced ? 0 : clamp((distance * this.width * 2.2) / Math.max(speed, 0.6), 120, 340);
+    const duration = reduced ? 0 : clamp((distance * 2.4) / Math.max(speed, 0.9), 160, 380);
     return new Promise((done) => {
-      const begin = performance.now();
+      let begin;
       const step = (now) => {
+        begin ??= now;
         const t = duration ? clamp((now - begin) / duration) : 1;
-        this.set(from + (target - from) * (1 - (1 - t) ** 3));
+        this.draw(from + (target - from) * (1 - (1 - t) ** 3));
         if (t < 1) requestAnimationFrame(step);
         else done();
       };
@@ -375,7 +391,7 @@ class DrawerDrag {
 
 /* --- Retour --- */
 class BackDrag {
-  constructor(button, y) {
+  constructor(button, y, above) {
     this.button = button;
     this.el = document.createElement("div");
     this.el.innerHTML =
@@ -390,7 +406,7 @@ class BackDrag {
       transition: background .15s, color .15s;`;
     this.el.setAttribute("aria-hidden", "true");
     document.body.append(this.el);
-    if (this.el.showPopover) {
+    if (above && this.el.showPopover) {
       this.el.popover = "manual";
       this.el.showPopover();
     }
@@ -442,7 +458,14 @@ const onMove = (ev) => {
   if (!gesture.drag) {
     /* Dès que le doigt part surtout vers le haut ou le bas, c'est un défilement */
     const vertical = Math.abs(dy) > 9 && Math.abs(dx) < Math.abs(dy) * level.angle;
-    if (!vertical && Math.abs(dx) < level.start) return;
+    if (!vertical && Math.abs(dx) < level.start) {
+      /* Déjà horizontal : on le réserve, pour que la page ne défile pas dessous */
+      if (Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy) * level.angle) {
+        gesture.busy ??= isBusy(gesture.path, dx > 0);
+        if (!gesture.busy && ev.cancelable) ev.preventDefault();
+      }
+      return;
+    }
     if (vertical || !(gesture.drag = startDrag(dx > 0))) {
       stop();
       return;
@@ -467,7 +490,7 @@ const startDrag = (toRight) => {
   const info = path.find((el) => el.localName === "ha-more-info-dialog");
   if (info) {
     const button = [...info.shadowRoot.querySelectorAll('[slot="headerNavigationIcon"]')].find(isVisible);
-    return button && new BackDrag(button, y);
+    return button && new BackDrag(button, y, true);
   }
   if (path.some((el) => el.localName === "dialog" || el.popover)) return undefined;
   const { back, menu } = findNavigation(drawer);

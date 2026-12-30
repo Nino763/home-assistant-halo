@@ -1,4 +1,4 @@
-/* HALO for Home Assistant 1.6.0 - companion script for the theme
+/* HALO for Home Assistant 2.0.0 - companion script for the theme
    - the same floating bottom bar on every page, on phones
    - Settings: colored background, rounded cards, capsule tabs
    - large iOS-style switches, Halo font in dialogs
@@ -192,8 +192,8 @@ const mine = new URL(import.meta.url).searchParams.get("v");
 const reloadIfOutdated = (current) => {
   if (!mine || !current || current === mine) return;
   try {
-    if (sessionStorage.getItem("seance-reload") === current) return;
-    sessionStorage.setItem("seance-reload", current);
+    if (sessionStorage.getItem("halo-reload") === current) return;
+    sessionStorage.setItem("halo-reload", current);
   } catch {
     return;
   }

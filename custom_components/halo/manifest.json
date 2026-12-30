@@ -1,14 +1,14 @@
 {
-  "domain": "seance",
+  "domain": "halo",
   "name": "Halo",
   "codeowners": ["@Nino763"],
   "config_flow": true,
   "dependencies": ["file_upload", "frontend", "http"],
-  "documentation": "https://github.com/Nino763/home-assistant-seance",
+  "documentation": "https://github.com/Nino763/home-assistant-halo",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/Nino763/home-assistant-seance/issues",
+  "issue_tracker": "https://github.com/Nino763/home-assistant-halo/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.6.0"
+  "version": "2.0.0"
 }

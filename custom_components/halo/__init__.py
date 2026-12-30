@@ -23,7 +23,7 @@ from .const import CONF_GESTURES, CONF_IMAGE, DOMAIN, IMAGE_FOLDER, IMAGE_TYPES,
 _LOGGER = logging.getLogger(__name__)
 
 FOLDER = Path(__file__).parent
-SCRIPT = f"/seance/seance.js?v={VERSION}"
+SCRIPT = f"/halo/halo.js?v={VERSION}"
 DATA_THEMES = "frontend_themes"
 DEFAULTS = ("frontend_default_theme", "frontend_default_dark_theme")
 
@@ -39,11 +39,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         data["routes"] = True
         await hass.http.async_register_static_paths(
             [
-                StaticPathConfig("/seance/login.css", str(FOLDER / "login.css"), False)
+                StaticPathConfig("/halo/login.css", str(FOLDER / "login.css"), False)
             ]
         )
-        hass.http.app.router.add_route("GET", "/seance/seance.js", _script)
-        hass.http.app.router.add_route("GET", "/seance/image/{name}", _image(hass))
+        hass.http.app.router.add_route("GET", "/halo/halo.js", _script)
+        hass.http.app.router.add_route("GET", "/halo/image/{name}", _image(hass))
         try:
             page = await hass.async_add_executor_job(_login_page)
             _replace_login(hass, page)
@@ -59,7 +59,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         theme["s-version"] = VERSION
         theme["s-gestures"] = entry.options.get(CONF_GESTURES, "normal")
         if image:
-            theme["s-image"] = f'url("/seance/image/{image}")'
+            theme["s-image"] = f'url("/halo/image/{image}")'
     saved = await Store(hass, 1, "frontend_theme").async_load()
     _add_themes(hass, entry, themes, saved if isinstance(saved, dict) else {})
 
@@ -121,7 +121,7 @@ def _add_themes(
 async def _script(_request: web.Request) -> web.FileResponse:
     """Serve the companion script, asking browsers to check for changes."""
     return web.FileResponse(
-        FOLDER / "seance.js",
+        FOLDER / "halo.js",
         headers={
             "Content-Type": "text/javascript; charset=utf-8",
             "Cache-Control": "no-cache",
@@ -164,9 +164,9 @@ def _replace_login(hass: HomeAssistant, page: str) -> None:
         data = hass.data[DOMAIN]
         extra = ""
         if data["active"]:
-            extra = f'<link rel="stylesheet" href="/seance/login.css?v={VERSION}">'
+            extra = f'<link rel="stylesheet" href="/halo/login.css?v={VERSION}">'
             if image := data["image"]:
-                extra += f'<style>html{{--s-image:url("/seance/image/{image}")}}</style>'
+                extra += f'<style>html{{--s-image:url("/halo/image/{image}")}}</style>'
         return web.Response(
             text=page.replace("</head>", f"{extra}</head>", 1),
             content_type="text/html",

@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/Nino763/home-assistant-seance/main/logo.png" width="96" alt="Halo logo">
+<img src="https://raw.githubusercontent.com/Nino763/home-assistant-halo/main/logo.png" width="96" alt="Halo logo">
 
 # Halo for Home Assistant
 
@@ -12,7 +12,7 @@ A cinematic frosted-glass theme for Home Assistant, with no external fonts or re
 
 ## Installation
 
-1. Open **Settings > Marketplace > Add from link** (HACS before Home Assistant 2026.11) and enter `Nino763/home-assistant-seance`.
+1. Open **Settings > Marketplace > Add from link** (HACS before Home Assistant 2026.11) and enter `Nino763/home-assistant-halo`.
 2. Install **Halo**, then restart Home Assistant.
 3. Open **Settings > Devices & services > Add integration > Halo**, and pick a background image if wanted.
 4. Select the **Halo** theme in the user profile, then close and reopen the app.

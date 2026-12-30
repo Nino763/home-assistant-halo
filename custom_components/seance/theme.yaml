@@ -1,0 +1,472 @@
+# =====================================================================
+#  SÉANCE pour Home Assistant 1.3
+#  Adaptation du thème Jellyfin « Séance » (github.com/Nino763/jellyfin-seance)
+#  Aucune police ni image externe.
+#
+#  Installé par l'intégration Séance. Ne pas modifier ici : une mise à jour
+#  remplacerait le fichier. L'image de fond se choisit dans les réglages de
+#  l'intégration.
+#
+#  CARD-MOD est facultatif. Avec lui, en plus : onglets en capsules,
+#  barre flottante en bas sur les tableaux de bord, élément actif blanc dans
+#  le menu.
+#
+#  DEUX THÈMES
+#    Séance          verre dépoli
+#    Séance légère   sans flou, pour une vieille tablette murale
+#
+#  SOMMAIRE
+#    1. Réglages              5. Boutons, champs, interrupteurs
+#    2. Couleurs              6. États des entités
+#    3. Texte et arrondis     7. Card-mod
+#    4. Fond, barre, cartes
+# =====================================================================
+
+Séance:
+  # ===================================================================
+  #  1. RÉGLAGES - tout ce qui est fait pour être modifié
+  # ===================================================================
+  # Couleurs, identiques au thème Jellyfin
+  s-bg: "#000000"
+  s-surface: "#1c1c1e"
+  s-surface-raised: "#2c2c2e"
+  s-text: "#f5f5f7"
+  s-text-2: "rgba(235, 235, 245, .68)"
+  s-text-3: "rgba(235, 235, 245, .42)"
+  s-link: "#4aa3ff"                       # liens, champ actif
+  s-positive: "#30d158"                   # petits interrupteurs
+
+  # Accent : boutons, curseurs, onglet actif. Écrire la couleur en
+  # hexadécimal aux DEUX endroits (s-accent et primary-color).
+  s-accent: "#ffffff"
+  primary-color: "#ffffff"
+  s-accent-hover: "#d9d9de"
+  s-on-accent: "#000000"                  # texte posé sur l'accent
+
+  # Verre dépoli
+  s-glass: "rgba(44, 44, 48, .58)"
+  s-glass-strong: "rgba(30, 30, 33, .82)"
+  s-hairline: "rgba(255, 255, 255, .13)"
+  s-glass-filter: "blur(28px) saturate(170%)"
+  s-glass-filter-strong: "blur(40px) saturate(180%)"
+
+  # Fond des tableaux de bord, remplacé par l'image choisie s'il y en a une
+  s-image: "radial-gradient(90% 80% at 78% 0%, #17818c 0%, #0c4a57 38%, transparent 76%), radial-gradient(70% 70% at 8% 12%, #0a3040, transparent 70%)"
+  s-image-veil: "linear-gradient(180deg, rgba(0, 0, 0, .3), transparent 26%), linear-gradient(180deg, transparent 20%, rgba(0, 0, 0, .72) 62%, #000 96%)"
+
+  # Fond des autres pages (Paramètres, historique...), avec l'intégration
+  s-page: "linear-gradient(180deg, rgba(0, 0, 0, .45), rgba(0, 0, 0, .82) 45%, #000 90%), var(--s-image) center / cover no-repeat, #000"
+
+  # Arrondis
+  s-radius-card: "20px"
+  s-radius-panel: "26px"
+
+  s-font: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI Variable Display", "Segoe UI", Roboto, "Noto Sans", sans-serif'
+  s-easing: "cubic-bezier(.22, .8, .24, 1)"
+
+  # Le thème est sombre pour tout le monde, quel que soit l'appareil
+  modes:
+    dark: {}
+
+  # ===================================================================
+  #  2. COULEURS
+  # ===================================================================
+  accent-color: "#4aa3ff"
+  text-primary-color: "var(--s-on-accent)"
+  text-accent-color: "#000000"
+  light-primary-color: "#48484a"
+  text-light-primary-color: "#f5f5f7"
+  dark-primary-color: "#d9d9de"
+  darker-primary-color: "#b8b8bf"
+
+  primary-text-color: "#f5f5f7"
+  secondary-text-color: "var(--s-text-2)"
+  disabled-text-color: "var(--s-text-3)"
+  rgb-secondary-text-color: "168, 168, 176"
+  divider-color: "rgba(255, 255, 255, .1)"
+  outline-color: "rgba(255, 255, 255, .14)"
+  outline-hover-color: "rgba(255, 255, 255, .28)"
+  shadow-color: "rgba(0, 0, 0, .5)"
+  scrollbar-thumb-color: "rgba(255, 255, 255, .24)"
+
+  primary-background-color: "#000000"
+  secondary-background-color: "#1c1c1e"
+  card-background-color: "#1c1c1e"
+  clear-background-color: "#000000"
+
+  error-color: "#ff453a"
+  warning-color: "#ffd60a"
+  success-color: "#30d158"
+  info-color: "#4aa3ff"
+
+  # Palette (icônes, graphiques, couleurs choisies sur les tuiles)
+  red-color: "#ff453a"
+  pink-color: "#ff375f"
+  purple-color: "#bf5af2"
+  deep-purple-color: "#9d6bff"
+  indigo-color: "#7d7aff"
+  blue-color: "#4aa3ff"
+  light-blue-color: "#64b8ff"
+  cyan-color: "#64d2ff"
+  teal-color: "#40c8e0"
+  green-color: "#30d158"
+  light-green-color: "#7ee081"
+  lime-color: "#c6e94b"
+  yellow-color: "#ffd60a"
+  amber-color: "#ffc53d"
+  orange-color: "#ff9f0a"
+  deep-orange-color: "#ff7a45"
+  brown-color: "#ac8e68"
+  light-grey-color: "#c7c7cc"
+  grey-color: "#98989f"
+  dark-grey-color: "#636366"
+  blue-grey-color: "#8ea3b5"
+  disabled-color: "#48484a"
+
+  # Nuances de l'accent : des gris neutres, pour que l'accent reste blanc
+  ha-color-primary-05: "#1c1c1e"
+  ha-color-primary-10: "#2c2c2e"
+  ha-color-primary-20: "#3a3a3c"
+  ha-color-primary-30: "#d9d9de"
+  ha-color-primary-40: "#ffffff"
+  ha-color-primary-50: "#ffffff"
+  ha-color-primary-60: "#ffffff"
+  ha-color-primary-70: "#ffffff"
+  ha-color-primary-80: "#ffffff"
+  ha-color-primary-90: "#ffffff"
+  ha-color-primary-95: "#ffffff"
+
+  ha-color-text-primary: "var(--s-text)"
+  ha-color-text-secondary: "var(--s-text-2)"
+  ha-color-text-disabled: "var(--s-text-3)"
+  ha-color-text-link: "var(--s-link)"
+  ha-color-focus: "var(--s-link)"
+
+  ha-color-surface-default: "#1c1c1e"
+  ha-color-surface-low: "#141416"
+  ha-color-surface-lower: "#000000"
+  ha-color-on-surface-default: "var(--s-text)"
+
+  # ===================================================================
+  #  3. TEXTE ET ARRONDIS
+  # ===================================================================
+  ha-font-family-body: "var(--s-font)"
+  ha-font-family-heading: "var(--s-font)"
+  ha-font-family-longform: "var(--s-font)"
+  ha-font-weight-medium: "600"
+
+  ha-heading-card-title-font-size: "20px"
+  ha-heading-card-title-font-weight: "700"
+  ha-card-header-font-size: "20px"
+  ha-card-header-color: "var(--s-text)"
+
+  ha-border-radius-sm: "8px"
+  ha-border-radius-md: "10px"
+  ha-border-radius-lg: "12px"
+  ha-border-radius-xl: "16px"
+
+  # ===================================================================
+  #  4. FOND, BARRE, MENU, CARTES, FENÊTRES
+  # ===================================================================
+  lovelace-background: "var(--s-image-veil), var(--s-image) center / cover no-repeat fixed, var(--s-bg)"
+
+  app-header-background-color: "rgba(0, 0, 0, .55)"
+  app-header-text-color: "var(--s-text)"
+  app-header-border-bottom: "0"
+  app-header-backdrop-filter: "var(--s-glass-filter)"
+  app-header-selection-bar-color: "var(--s-accent)"
+  app-header-edit-background-color: "#1c1c1e"
+  app-header-edit-text-color: "var(--s-text)"
+  app-theme-color: "#000000"
+  bar-box-shadow: "none"
+
+  sidebar-background-color: "#0b0b0c"
+  sidebar-menu-button-background-color: "transparent"
+  sidebar-text-color: "var(--s-text)"
+  sidebar-icon-color: "var(--s-text-2)"
+  sidebar-selected-text-color: "var(--s-accent)"
+  sidebar-selected-icon-color: "var(--s-accent)"
+
+  ha-card-background: "var(--s-glass)"
+  ha-card-backdrop-filter: "var(--s-glass-filter)"
+  ha-card-border-width: "0px"
+  ha-card-border-color: "transparent"
+  ha-card-border-radius: "var(--s-radius-card)"
+  ha-card-box-shadow: "inset 0 0 0 .5px var(--s-hairline), 0 14px 36px rgba(0, 0, 0, .3)"
+
+  ha-dialog-surface-background: "var(--s-glass-strong)"
+  ha-dialog-surface-backdrop-filter: "var(--s-glass-filter-strong)"
+  ha-dialog-scrim-backdrop-filter: "brightness(55%)"
+  ha-dialog-border-radius: "var(--s-radius-panel)"
+  dialog-box-shadow: "inset 0 0 0 .5px var(--s-hairline), 0 24px 70px rgba(0, 0, 0, .6)"
+  mdc-theme-surface: "#232326"
+
+  ha-box-shadow-s: "0 2px 8px rgba(0, 0, 0, .4)"
+  ha-box-shadow-m: "0 8px 30px rgba(0, 0, 0, .45)"
+  ha-box-shadow-l: "0 24px 70px rgba(0, 0, 0, .6)"
+
+  table-header-background-color: "#1c1c1e"
+  data-table-background-color: "#000000"
+  markdown-code-background-color: "rgba(255, 255, 255, .1)"
+
+  # ===================================================================
+  #  5. BOUTONS, CHAMPS, INTERRUPTEURS
+  # ===================================================================
+  # Boutons pleins : accent et texte foncé
+  ha-color-fill-primary-loud-resting: "var(--s-accent)"
+  ha-color-fill-primary-loud-hover: "var(--s-accent-hover)"
+  ha-color-fill-primary-loud-active: "var(--s-accent-hover)"
+  ha-color-on-primary-loud: "var(--s-on-accent)"
+  # Boutons discrets : verre clair
+  ha-color-fill-primary-normal-resting: "rgba(255, 255, 255, .14)"
+  ha-color-fill-primary-normal-hover: "rgba(255, 255, 255, .24)"
+  ha-color-fill-primary-normal-active: "rgba(255, 255, 255, .2)"
+  ha-color-fill-primary-quiet-resting: "rgba(255, 255, 255, .08)"
+  ha-color-fill-primary-quiet-hover: "rgba(255, 255, 255, .14)"
+  ha-color-fill-primary-quiet-active: "rgba(255, 255, 255, .12)"
+  ha-color-on-primary-normal: "var(--s-text)"
+  ha-color-on-primary-quiet: "var(--s-text)"
+  ha-color-border-primary-quiet: "rgba(255, 255, 255, .14)"
+  ha-color-border-primary-normal: "rgba(255, 255, 255, .28)"
+  ha-color-border-primary-loud: "var(--s-accent)"
+  ha-color-fill-neutral-normal-resting: "rgba(255, 255, 255, .12)"
+  ha-color-fill-neutral-normal-hover: "rgba(255, 255, 255, .2)"
+  ha-color-fill-neutral-normal-active: "rgba(255, 255, 255, .16)"
+  ha-color-fill-neutral-quiet-resting: "rgba(255, 255, 255, .06)"
+  ha-color-fill-neutral-quiet-hover: "rgba(255, 255, 255, .12)"
+  ha-color-fill-neutral-quiet-active: "rgba(255, 255, 255, .1)"
+  ha-color-border-neutral-quiet: "rgba(255, 255, 255, .13)"
+  ha-color-border-neutral-normal: "rgba(255, 255, 255, .26)"
+  ha-color-border-neutral-loud: "rgba(255, 255, 255, .24)"
+  ha-color-on-neutral-normal: "var(--s-text)"
+  ha-color-on-neutral-quiet: "var(--s-text-2)"
+
+  # Champs
+  ha-color-form-background: "rgba(255, 255, 255, .1)"
+  ha-color-form-background-hover: "rgba(255, 255, 255, .14)"
+  ha-color-form-background-disabled: "rgba(255, 255, 255, .05)"
+  input-fill-color: "rgba(255, 255, 255, .1)"
+  input-disabled-fill-color: "rgba(255, 255, 255, .05)"
+  input-ink-color: "var(--s-text)"
+  input-label-ink-color: "var(--s-text-2)"
+  input-idle-line-color: "transparent"
+  input-hover-line-color: "rgba(255, 255, 255, .3)"
+  input-dropdown-icon-color: "var(--s-text-2)"
+
+  # Interrupteurs verts, façon iOS
+  ha-switch-width: "46px"
+  ha-switch-size: "28px"
+  ha-switch-thumb-size: "22px"
+  ha-switch-background-color: "rgba(255, 255, 255, .18)"
+  ha-switch-background-color-hover: "rgba(255, 255, 255, .26)"
+  ha-switch-border-color: "transparent"
+  ha-switch-thumb-background-color: "#ffffff"
+  ha-switch-thumb-border-color: "#ffffff"
+  ha-switch-checked-background-color: "var(--s-positive)"
+  ha-switch-checked-background-color-hover: "var(--s-positive)"
+  ha-switch-checked-border-color: "transparent"
+  ha-switch-checked-thumb-background-color: "#ffffff"
+  ha-switch-checked-thumb-border-color: "#ffffff"
+
+  # Grands interrupteurs des fenêtres, façon app Maison d'iOS.
+  # Demande l'intégration Séance ; sans elle, ils sont bleus.
+  s-switch-on: "#ffffff"
+  s-switch-icon: "#1c1c1e"
+  s-switch-off: "rgba(255, 255, 255, .22)"
+  s-switch-track: "#ffffff"
+  s-switch-track-opacity: ".14"
+  s-switch-shadow: "0 6px 20px rgba(0, 0, 0, .3)"
+
+  slider-track-color: "rgba(255, 255, 255, .2)"
+  ha-slider-thumb-color: "#ffffff"
+
+  # Puces et badges
+  ha-badge-border-radius: "99px"
+  chip-background-color: "rgba(255, 255, 255, .13)"
+  ha-assist-chip-filled-container-color: "rgba(255, 255, 255, .13)"
+  ha-assist-chip-active-container-color: "rgba(255, 255, 255, .24)"
+
+  # ===================================================================
+  #  6. ÉTATS DES ENTITÉS
+  # ===================================================================
+  state-icon-color: "var(--s-text-2)"
+  state-inactive-color: "#98989f"
+  state-active-color: "var(--amber-color)"
+  state-light-active-color: "var(--yellow-color)"
+  state-switch-active-color: "var(--blue-color)"
+  state-media_player-active-color: "var(--pink-color)"
+  state-cover-active-color: "var(--cyan-color)"
+  state-climate-heat-color: "var(--orange-color)"
+  state-climate-cool-color: "var(--blue-color)"
+  history-unknown-color: "#48484a"
+
+  # ===================================================================
+  #  7. CARD-MOD (facultatif)
+  #     card-mod-theme doit rester identique au nom du thème.
+  # ===================================================================
+  card-mod-theme: "Séance"
+
+  # --- Barre du haut ---
+  card-mod-root: |
+    div:not(.edit-mode) > .header {
+      background: linear-gradient(180deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .3) 58%, transparent);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none !important;
+      padding-bottom: 14px;
+      pointer-events: none;
+    }
+    div:not(.edit-mode) > .header .toolbar {
+      height: 64px;
+      gap: 10px;
+      padding-inline: 14px;
+    }
+    div:not(.edit-mode) > .header .toolbar > * {
+      pointer-events: auto;
+    }
+    .main-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -.022em;
+    }
+
+    /* Capsules : onglets au centre, boutons à droite */
+    div:not(.edit-mode) > .header ha-tab-group,
+    div:not(.edit-mode) > .header .action-items {
+      box-sizing: border-box;
+      height: 48px;
+      padding: 4px;
+      border-radius: 99px;
+      background: var(--s-glass);
+      -webkit-backdrop-filter: var(--s-glass-filter);
+      backdrop-filter: var(--s-glass-filter);
+      box-shadow: inset 0 0 0 .5px var(--s-hairline), 0 8px 30px rgba(0, 0, 0, .28);
+    }
+    div:not(.edit-mode) > .header ha-tab-group {
+      flex: 0 1 auto;
+      align-self: center;
+      margin-inline: auto;
+      overflow: hidden;
+      --ha-tab-indicator-color: transparent;
+    }
+    div:not(.edit-mode) > .header ha-tab-group::part(scroll-button) {
+      background: none;
+    }
+    div:not(.edit-mode) > hui-view-container {
+      padding-top: calc(72px + var(--safe-area-inset-top, 0px) + var(--view-container-padding-top, 0px));
+    }
+    div:not(.edit-mode) > .header .action-items {
+      flex: 0 0 auto;
+      --ha-icon-button-size: 40px;
+    }
+    div:not(.edit-mode) > .header ha-tab-group-tab {
+      --ha-tab-group-tab-height: 40px;
+      border: 0 !important;
+      margin: 0 !important;
+      border-radius: 99px;
+      font-weight: 600;
+      opacity: 1;
+      transition: background .25s, color .25s;
+    }
+    div:not(.edit-mode) > .header ha-tab-group-tab:hover {
+      background: rgba(255, 255, 255, .14);
+    }
+    div:not(.edit-mode) > .header ha-tab-group-tab[active] {
+      background: var(--s-accent);
+      color: var(--s-on-accent);
+      --ha-tab-active-text-color: var(--s-on-accent);
+    }
+
+    /* Téléphone : tout passe dans une barre flottante en bas */
+    .narrow:not(.edit-mode) > .header {
+      top: auto;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      padding: 30px 16px calc(12px + var(--safe-area-inset-bottom, 0px));
+      box-sizing: border-box;
+      background: linear-gradient(0deg, rgba(0, 0, 0, .7), transparent);
+      z-index: 8;
+    }
+    .narrow:not(.edit-mode) > .header .toolbar {
+      max-width: 460px;
+      height: 60px;
+      margin: 0 auto;
+      padding: 0 8px;
+      gap: 2px;
+      border-radius: 99px;
+      background: var(--s-glass);
+      -webkit-backdrop-filter: var(--s-glass-filter-strong);
+      backdrop-filter: var(--s-glass-filter-strong);
+      box-shadow: inset 0 0 0 .5px var(--s-hairline), 0 12px 40px rgba(0, 0, 0, .5);
+      pointer-events: auto;
+    }
+    .narrow:not(.edit-mode) > .header ha-tab-group,
+    .narrow:not(.edit-mode) > .header .action-items {
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+      padding-inline: 0;
+    }
+    .narrow:not(.edit-mode) > .header ha-tab-group {
+      flex: 1 1 auto;
+    }
+    .narrow:not(.edit-mode) > .header ha-tab-group::part(scroll-button) {
+      display: none;
+    }
+    .narrow:not(.edit-mode) > .header .main-title {
+      font-size: 17px;
+    }
+    .narrow:not(.edit-mode) > hui-view-container {
+      padding-top: calc(8px + var(--safe-area-inset-top, 0px) + var(--view-container-padding-top, 0px) + min(56px, var(--view-container-padding-top, 0px)));
+      padding-bottom: calc(100px + var(--safe-area-inset-bottom, 0px) + var(--view-container-padding-bottom, 0px));
+    }
+
+  # --- Menu latéral : l'élément actif est une capsule pleine ---
+  card-mod-sidebar: |
+    .menu {
+      border-bottom: 0 !important;
+    }
+    :host {
+      font-family: var(--s-font);
+    }
+    .title {
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+    ha-list-item-button {
+      border-radius: 12px;
+    }
+    ha-list-item-button.selected {
+      background: var(--s-accent);
+      --sidebar-selected-icon-color: var(--s-on-accent);
+      --sidebar-selected-text-color: var(--s-on-accent);
+    }
+    ha-list-item-button.selected::before {
+      display: none;
+    }
+
+  # --- Cartes : titres, jauge, lecteur sans pochette, zoom au survol ---
+  card-mod-card: |
+    .card-header {
+      font-weight: 700;
+      letter-spacing: -.018em;
+    }
+    :host(.type-gauge) ha-card {
+      --primary-background-color: rgba(255, 255, 255, .14);
+    }
+    :host(.type-media-control) ha-card {
+      --primary-color: var(--s-surface-raised);
+      --text-primary-color: var(--s-text);
+    }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      :host(.type-tile) ha-card,
+      :host(.type-button) ha-card {
+        transition: transform .42s var(--s-easing), box-shadow .42s var(--s-easing);
+      }
+      :host(.type-tile) ha-card:hover,
+      :host(.type-button) ha-card:hover {
+        transform: scale(1.018);
+      }
+    }

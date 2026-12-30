@@ -1,0 +1,84 @@
+/* SÉANCE - page de connexion de Home Assistant
+   Reprend la carte en verre de la connexion Jellyfin. */
+html {
+  --s-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter",
+    "Segoe UI Variable Display", "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  color-scheme: dark;
+  min-height: 100%;
+  background: #000 !important;
+
+  --primary-color: #fff !important;
+  --text-primary-color: #000 !important;
+  --primary-text-color: #f5f5f7 !important;
+  --secondary-text-color: rgba(235, 235, 245, .68) !important;
+  --primary-background-color: #1c1c1e !important;
+  --card-background-color: #1c1c1e !important;
+  --divider-color: rgba(255, 255, 255, .1) !important;
+
+  --ha-font-family-body: var(--s-font) !important;
+  --ha-font-family-heading: var(--s-font) !important;
+  --ha-font-weight-medium: 600 !important;
+  --ha-border-radius-sm: 12px !important;
+
+  --ha-card-background: rgba(44, 44, 48, .58) !important;
+  --ha-card-border-radius: 26px !important;
+  --ha-card-border-width: 0px !important;
+  --ha-card-box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .13), 0 30px 80px rgba(0, 0, 0, .5) !important;
+
+  --ha-color-text-primary: #f5f5f7 !important;
+  --ha-color-text-secondary: rgba(235, 235, 245, .68) !important;
+  --ha-color-text-link: #4aa3ff !important;
+  --ha-color-focus: #4aa3ff !important;
+  --ha-color-fill-primary-loud-resting: #fff !important;
+  --ha-color-fill-primary-loud-hover: #d9d9de !important;
+  --ha-color-fill-primary-loud-active: #d9d9de !important;
+  --ha-color-on-primary-loud: #000 !important;
+  --ha-color-on-primary-normal: #f5f5f7 !important;
+  --ha-color-border-primary-loud: #fff !important;
+  --ha-color-border-neutral-loud: transparent !important;
+  --ha-color-form-background: rgba(255, 255, 255, .1) !important;
+  --ha-color-form-background-hover: rgba(255, 255, 255, .14) !important;
+}
+
+/* Image de fond, floutée comme sur Jellyfin */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, .3), rgba(0, 0, 0, .72)),
+    var(--s-image,
+      radial-gradient(90% 80% at 78% 0%, #17818c 0%, #0c4a57 38%, transparent 76%),
+      radial-gradient(70% 70% at 8% 12%, #0a3040, transparent 70%))
+    center / cover no-repeat, #000;
+}
+
+body {
+  font-family: var(--s-font);
+  letter-spacing: -.008em;
+}
+
+ha-authorize .card-content {
+  padding: 24px 22px !important;
+  -webkit-backdrop-filter: blur(40px) saturate(170%);
+  backdrop-filter: blur(40px) saturate(170%);
+}
+
+ha-authorize h1 {
+  text-align: center;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.022em;
+}
+
+ha-authorize a,
+ha-authorize .forgot-password {
+  color: #4aa3ff;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html {
+    --ha-card-background: rgba(34, 34, 37, .97) !important;
+  }
+}

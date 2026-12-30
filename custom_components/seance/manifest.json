@@ -1,0 +1,14 @@
+{
+  "domain": "seance",
+  "name": "Séance",
+  "codeowners": ["@Nino763"],
+  "config_flow": true,
+  "dependencies": ["file_upload", "frontend", "http"],
+  "documentation": "https://github.com/Nino763/home-assistant-seance",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Nino763/home-assistant-seance/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.3.0"
+}

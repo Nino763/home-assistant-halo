@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Séance",
+        "description": "Le thème, les menus et la page de connexion seront installés. Tu peux choisir une image de fond maintenant ou plus tard. Elle sera visible par toute personne qui ouvre ta page de connexion.",
+        "data": {
+          "image": "Image de fond (facultatif)"
+        }
+      }
+    },
+    "error": {
+      "format": "Choisis une image JPEG, PNG ou WebP."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Image de fond",
+        "description": "Choisis une nouvelle image, ou retire l'actuelle pour revenir à la lueur bleu-vert.",
+        "data": {
+          "image": "Image de fond (facultatif)",
+          "remove": "Retirer l'image actuelle"
+        }
+      }
+    },
+    "error": {
+      "format": "Choisis une image JPEG, PNG ou WebP."
+    }
+  }
+}

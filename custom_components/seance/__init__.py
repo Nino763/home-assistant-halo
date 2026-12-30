@@ -56,8 +56,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     themes = await hass.async_add_executor_job(load_yaml_dict, str(FOLDER / "theme.yaml"))
     themes["Séance légère"] = {**themes["Séance"], **LIGHT}
-    if image:
-        for theme in themes.values():
+    for theme in themes.values():
+        theme["s-version"] = VERSION
+        if image:
             theme["s-image"] = f'url("/seance/image/{image}")'
     saved = await Store(hass, 1, "frontend_theme").async_load()
     _add_themes(hass, entry, themes, saved if isinstance(saved, dict) else {})

@@ -4,7 +4,7 @@ html {
   --s-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter",
     "Segoe UI Variable Display", "Segoe UI", Roboto, "Noto Sans", sans-serif;
   color-scheme: dark;
-  min-height: 100%;
+  height: 100%;
   background: #000 !important;
 
   --primary-color: #fff !important;

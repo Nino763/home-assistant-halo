@@ -1,4 +1,4 @@
-/* SÉANCE pour Home Assistant 1.3.2 - complément du thème
+/* SÉANCE pour Home Assistant 1.3.3 - complément du thème
    - la même barre flottante en bas sur toutes les pages, sur téléphone
    - Paramètres : fond coloré, cartes arrondies, onglets en capsules
    - grands interrupteurs façon iOS, police Séance dans les fenêtres
@@ -186,8 +186,23 @@ for (const name of Object.keys(STYLES)) sheets[name] = new CSSStyleSheet();
 const bodySheet = new CSSStyleSheet();
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, bodySheet];
 
+/* Le thème arrive en direct, mais pas ce fichier : quand l'intégration a été
+   mise à jour, on recharge la page, une seule fois par version. */
+const mine = new URL(import.meta.url).searchParams.get("v");
+const reloadIfOutdated = (current) => {
+  if (!mine || !current || current === mine) return;
+  try {
+    if (sessionStorage.getItem("seance-reload") === current) return;
+    sessionStorage.setItem("seance-reload", current);
+  } catch {
+    return;
+  }
+  location.reload();
+};
+
 let active;
 const refresh = () => {
+  reloadIfOutdated(document.documentElement.style.getPropertyValue("--s-version").trim());
   const now = document.documentElement.style.getPropertyValue("--card-mod-theme").includes("Séance");
   if (now === active) return;
   active = now;

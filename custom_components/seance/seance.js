@@ -1,3 +1,9 @@
+/* SÉANCE for Home Assistant 1.5.1 - companion script for the theme
+   - the same floating bottom bar on every page, on phones
+   - Settings: colored background, rounded cards, capsule tabs
+   - large iOS-style switches, Séance font in dialogs
+   Only active with the Séance theme; its settings are in theme.yaml. */
+
 const PILL = `
   box-sizing: border-box;
   height: 60px;
@@ -132,6 +138,8 @@ const STYLES = {
   "ha-config-dashboard": settingsCards,
   "ha-config-system-navigation": settingsCards,
 
+  /* The image stays in place while the page scrolls. Safari on iPhone ignores
+     "background-attachment: fixed", so the element itself is fixed. */
   "hui-view-background": `
     @media (max-width: 870px) {
       :host {
@@ -146,6 +154,7 @@ const STYLES = {
 
   "ha-panel-todo": `
     @media (max-width: 870px) { .fab { bottom: ${SPACE}; } }`,
+  /* Map: the panel sits above the bar */
   "ha-snap-bottom-sheet": `
     .sheet {
       left: 12px;
@@ -171,11 +180,14 @@ const STYLES = {
     }`,
 };
 
+/* Stylesheets are emptied when another theme is selected */
 const sheets = {};
 for (const name of Object.keys(STYLES)) sheets[name] = new CSSStyleSheet();
 const bodySheet = new CSSStyleSheet();
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, bodySheet];
 
+/* The theme updates live, but this file does not: after the integration is
+   updated, the page is reloaded, only once per version. */
 const mine = new URL(import.meta.url).searchParams.get("v");
 const reloadIfOutdated = (current) => {
   if (!mine || !current || current === mine) return;
@@ -200,6 +212,7 @@ const refresh = () => {
 refresh();
 new MutationObserver(refresh).observe(document.documentElement, { attributeFilter: ["style"] });
 
+/* Elements already on screen when this file loads */
 const adopt = (root, name) => {
   for (const el of root.querySelectorAll("*")) {
     if (!el.shadowRoot) continue;
@@ -219,6 +232,12 @@ for (const name of Object.keys(STYLES)) {
   });
 }
 
+/* =====================================================================
+   GESTURES - on phones, swipe right from anywhere
+     - main page: the sidebar opens, following the thumb
+     - subpage or device dialog: go back
+   Swiping left closes the sidebar.
+   ===================================================================== */
 const SLIDERS = new Set([
   "ha-control-slider", "ha-slider", "ha-control-switch", "ha-control-circular-slider",
   "ha-state-control-cover", "ha-hs-color-picker", "ha-map", "ha-code-editor", "ha-textarea",
@@ -231,6 +250,7 @@ const wait = (test, frames = 60) =>
     step();
   });
 
+/* Anything that already uses horizontal swipes keeps priority */
 const isBusy = (path, toRight) =>
   path.some((el) => {
     if (!(el instanceof Element)) return false;
@@ -248,6 +268,7 @@ const isVisible = (el) => {
 
 const SKIP = new Set(["ha-card", "ha-sidebar", "hui-view", "hui-section", "ha-data-table", "ha-svg-icon", "ha-icon"]);
 
+/* Back button of the current page, otherwise the sidebar button */
 const findNavigation = (root) => {
   let menu;
   const search = (node) => {
@@ -276,9 +297,13 @@ const press = (el) => {
 
 const vibrate = (type) => window.dispatchEvent(new CustomEvent("haptic", { detail: type }));
 
+/* --- Sidebar --- */
 const getMain = () => document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main");
 const getDrawer = () => getMain()?.shadowRoot?.querySelector("ha-drawer");
 
+/* During the gesture, the sidebar slides without really being open: opening
+   its dialog makes the page inert, and the iPhone then stops tracking the
+   finger. It really opens once the finger is lifted. */
 class DrawerDrag {
   constructor(drawer, opening) {
     this.drawer = drawer;
@@ -308,6 +333,7 @@ class DrawerDrag {
     if (this.shade) this.shade.style.opacity = this.progress;
   }
 
+  /* Only one update per displayed frame */
   move(dx) {
     this.next = this.start + dx / this.width;
     this.frame ??= requestAnimationFrame(() => {
@@ -328,6 +354,7 @@ class DrawerDrag {
     const flick = !cancelled && Math.abs(speed) > level.flick && Math.abs(dx) > level.min;
     const open = flick ? speed > 0 : this.progress > (this.start ? 1 - level.open : level.open);
     await this.settle(open ? 1 : 0, flick ? Math.abs(speed) : 0);
+    /* Invisible handover to the real sidebar */
     if (open !== !this.opening) {
       this.modal.style.setProperty("--show-duration", "1ms");
       this.modal.style.setProperty("--hide-duration", "1ms");
@@ -362,6 +389,7 @@ class DrawerDrag {
   }
 }
 
+/* --- Back --- */
 class BackDrag {
   constructor(button, y, above) {
     this.button = button;
@@ -405,7 +433,11 @@ class BackDrag {
   }
 }
 
+/* --- Finger tracking --- */
 const EDGE = 20;
+/* start: distance before reacting (px); angle: how horizontal the gesture
+   must be; open: share of the sidebar to pass; flick: speed of a quick swipe
+   (px/ms) and its minimum distance; back: distance to go back (px) */
 const LEVELS = {
   low: { start: 24, angle: 2.2, open: 0.58, flick: 0.8, min: 80, back: 120 },
   normal: { start: 16, angle: 1.6, open: 0.42, flick: 0.5, min: 50, back: 90 },
@@ -424,8 +456,10 @@ const onMove = (ev) => {
   const dx = clientX - gesture.x;
   const dy = clientY - gesture.y;
   if (!gesture.drag) {
+    /* As soon as the finger moves mostly up or down, it is a scroll */
     const vertical = Math.abs(dy) > 9 && Math.abs(dx) < Math.abs(dy) * level.angle;
     if (!vertical && Math.abs(dx) < level.start) {
+      /* Already horizontal: claim it, so the page does not scroll underneath */
       if (Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy) * level.angle) {
         gesture.busy ??= isBusy(gesture.path, dx > 0);
         if (!gesture.busy && ev.cancelable) ev.preventDefault();
@@ -452,6 +486,7 @@ const startDrag = (toRight) => {
   if (!drawer || drawer.type !== "modal" || drawer.direction === "rtl") return undefined;
   if (drawer.open) return toRight ? undefined : new DrawerDrag(drawer, false);
   if (!toRight) return undefined;
+  /* Device dialog: its back arrow, or its close button */
   const info = path.find((el) => el.localName === "ha-more-info-dialog");
   if (info) {
     const button = [...info.shadowRoot.querySelectorAll('[slot="headerNavigationIcon"]')].find(isVisible);
@@ -483,6 +518,7 @@ window.addEventListener(
     if (gesture) finish(true);
     if (!active || ev.touches.length !== 1 || !matchMedia("(max-width: 870px)").matches) return;
     const { clientX: x, clientY: y } = ev.touches[0];
+    /* The left edge belongs to the iPhone app's own gesture */
     if (x < EDGE) return;
     level = LEVELS[document.documentElement.style.getPropertyValue("--s-gestures").trim()];
     if (!level) return;
@@ -490,6 +526,8 @@ window.addEventListener(
   },
   { capture: true, passive: true }
 );
+/* Always attached: Safari on iPhone ignores a listener added once the finger
+   is down, and keeps the movement for itself. */
 window.addEventListener("touchmove", onMove, { capture: true, passive: false });
 window.addEventListener(
   "touchend",

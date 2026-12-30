@@ -1,3 +1,5 @@
+"""Séance setup and settings from the interface."""
+
 from pathlib import Path
 import shutil
 from typing import Any
@@ -35,6 +37,7 @@ IMAGE = {vol.Optional(CONF_IMAGE): FileSelector(FileSelectorConfig(accept="image
 
 
 def _kind(path: Path) -> str | None:
+    """Identify the image by its content, not its name."""
     with path.open("rb") as file:
         head = file.read(12)
     if head.startswith(b"\xff\xd8\xff"):
@@ -52,6 +55,7 @@ def _clear(hass: HomeAssistant) -> None:
 
 
 def _save(hass: HomeAssistant, file_id: str) -> str | None:
+    """Keep the uploaded image and remove the previous one."""
     with process_uploaded_file(hass, file_id) as path:
         if (kind := _kind(path)) is None:
             return None
@@ -64,11 +68,14 @@ def _save(hass: HomeAssistant, file_id: str) -> str | None:
 
 
 class SeanceConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Setup."""
+
     VERSION = 1
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        """Offer an optional background image."""
         errors = {}
         if user_input is not None:
             options = {}
@@ -87,13 +94,17 @@ class SeanceConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        """Settings."""
         return SeanceOptionsFlow()
 
 
 class SeanceOptionsFlow(OptionsFlow):
+    """Change or remove the background image."""
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        """Save the choice."""
         errors = {}
         if user_input is not None:
             options = dict(self.config_entry.options)

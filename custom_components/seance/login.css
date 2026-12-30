@@ -1,3 +1,4 @@
+/* SÉANCE - Home Assistant sign-in page */
 html {
   --s-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter",
     "Segoe UI Variable Display", "Segoe UI", Roboto, "Noto Sans", sans-serif;
@@ -38,6 +39,7 @@ html {
   --ha-color-form-background-hover: rgba(255, 255, 255, .14) !important;
 }
 
+/* Blurred background image */
 html::before {
   content: "";
   position: fixed;

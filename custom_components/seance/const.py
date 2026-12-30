@@ -1,3 +1,5 @@
+"""Séance constants."""
+
 DOMAIN = "seance"
 VERSION = "1.5.1"
 
@@ -6,6 +8,7 @@ CONF_REMOVE = "remove"
 CONF_GESTURES = "gestures"
 GESTURES = ["low", "normal", "high", "off"]
 
+# Background image folder, inside the Home Assistant configuration
 IMAGE_FOLDER = "seance"
 IMAGE_TYPES = {
     ".jpg": "image/jpeg",
@@ -14,6 +17,7 @@ IMAGE_TYPES = {
     ".webp": "image/webp",
 }
 
+# "Séance légère": same theme without blur, for slow devices
 LIGHT = {
     "card-mod-theme": "Séance légère",
     "s-glass": "rgba(34, 34, 37, .94)",

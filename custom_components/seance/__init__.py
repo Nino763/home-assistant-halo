@@ -1,3 +1,9 @@
+"""Séance: theme, companion script loaded everywhere and matching sign-in page.
+
+The sign-in process itself is not modified: only a stylesheet is added to the
+page. If anything goes wrong, the original page is served.
+"""
+
 import logging
 from pathlib import Path
 from typing import Any
@@ -23,10 +29,12 @@ DEFAULTS = ("frontend_default_theme", "frontend_default_dark_theme")
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Install the theme, the companion script and the sign-in page."""
     data = hass.data.setdefault(DOMAIN, {})
     image = entry.options.get(CONF_IMAGE)
     data["image"] = image
 
+    # Routes can only be created once per startup
     if "routes" not in data:
         data["routes"] = True
         await hass.http.async_register_static_paths(
@@ -39,7 +47,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             page = await hass.async_add_executor_job(_login_page)
             _replace_login(hass, page)
-        except Exception:
+        except Exception:  # noqa: BLE001 - never block sign-in
             _LOGGER.exception("Page de connexion d'origine conservée")
     data["active"] = True
 
@@ -61,6 +69,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Remove Séance; the original sign-in page comes back."""
     hass.data[DOMAIN]["active"] = False
     return True
 
@@ -76,6 +85,11 @@ def _add_themes(
     themes: dict[str, Any],
     saved: dict[str, Any],
 ) -> None:
+    """Add the themes, and add them again when Home Assistant reloads them.
+
+    Home Assistant then forgets a default theme that is missing from the files:
+    it is restored too, if it is Séance.
+    """
     defaults = {key: saved.get(key) for key in DEFAULTS}
 
     @callback
@@ -106,6 +120,7 @@ def _add_themes(
 
 
 async def _script(_request: web.Request) -> web.FileResponse:
+    """Serve the companion script, asking browsers to check for changes."""
     return web.FileResponse(
         FOLDER / "seance.js",
         headers={
@@ -116,6 +131,8 @@ async def _script(_request: web.Request) -> web.FileResponse:
 
 
 def _image(hass: HomeAssistant):
+    """Serve the chosen image, and nothing else."""
+
     async def handler(request: web.Request) -> web.StreamResponse:
         name = hass.data[DOMAIN].get("image")
         if not name or request.match_info["name"] != name:
@@ -132,7 +149,8 @@ def _image(hass: HomeAssistant):
 
 
 def _login_page() -> str:
-    import hass_frontend
+    """Read the Home Assistant sign-in page."""
+    import hass_frontend  # noqa: PLC0415
 
     page = (Path(hass_frontend.where()) / "authorize.html").read_text("utf-8")
     if "</head>" not in page:
@@ -141,6 +159,8 @@ def _login_page() -> str:
 
 
 def _replace_login(hass: HomeAssistant, page: str) -> None:
+    """Add the stylesheet to the sign-in page."""
+
     async def handler(_request: web.Request) -> web.Response:
         data = hass.data[DOMAIN]
         extra = ""
@@ -154,6 +174,7 @@ def _replace_login(hass: HomeAssistant, page: str) -> None:
             headers={"Cache-Control": "no-cache"},
         )
 
+    # Home Assistant already created this route: change what it serves
     routes = [
         route
         for route in hass.http.app.router.routes()
@@ -164,4 +185,4 @@ def _replace_login(hass: HomeAssistant, page: str) -> None:
     if not routes:
         raise LookupError("page de connexion introuvable")
     for route in routes:
-        route._handler = handler
+        route._handler = handler  # noqa: SLF001

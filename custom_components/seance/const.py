@@ -1,7 +1,7 @@
 """Constantes de Séance."""
 
 DOMAIN = "seance"
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 
 CONF_IMAGE = "image"
 CONF_REMOVE = "remove"

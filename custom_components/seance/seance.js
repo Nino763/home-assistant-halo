@@ -1,4 +1,4 @@
-/* SÉANCE pour Home Assistant 1.3.1 - complément du thème
+/* SÉANCE pour Home Assistant 1.3.2 - complément du thème
    - la même barre flottante en bas sur toutes les pages, sur téléphone
    - Paramètres : fond coloré, cartes arrondies, onglets en capsules
    - grands interrupteurs façon iOS, police Séance dans les fenêtres

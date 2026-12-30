@@ -39,10 +39,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         data["routes"] = True
         await hass.http.async_register_static_paths(
             [
-                StaticPathConfig(f"/seance/{name}", str(FOLDER / name), False)
-                for name in ("seance.js", "login.css")
+                StaticPathConfig("/seance/login.css", str(FOLDER / "login.css"), False)
             ]
         )
+        hass.http.app.router.add_route("GET", "/seance/seance.js", _script)
         hass.http.app.router.add_route("GET", "/seance/image/{name}", _image(hass))
         try:
             page = await hass.async_add_executor_job(_login_page)
@@ -115,6 +115,17 @@ def _add_themes(
     add()
     entry.async_on_unload(remove)
     entry.async_on_unload(hass.bus.async_listen(EVENT_THEMES_UPDATED, add))
+
+
+async def _script(_request: web.Request) -> web.FileResponse:
+    """Servir le complément, en demandant de vérifier s'il a changé."""
+    return web.FileResponse(
+        FOLDER / "seance.js",
+        headers={
+            "Content-Type": "text/javascript; charset=utf-8",
+            "Cache-Control": "no-cache",
+        },
+    )
 
 
 def _image(hass: HomeAssistant):

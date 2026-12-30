@@ -20,7 +20,7 @@ Un thème cinéma en verre dépoli, adapté du thème Jellyfin [Séance](https:/
 
 ## Réglages
 
-L'image se change dans la roue dentée de l'intégration. Elle est visible par toute personne qui ouvre la page de connexion.
+L'image et la sensibilité des gestes se changent dans la roue dentée de l'intégration, sans redémarrer. L'image est visible par toute personne qui ouvre la page de connexion.
 
 **Séance légère** est le même thème sans flou, pour les appareils lents.
 

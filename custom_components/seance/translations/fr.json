@@ -16,9 +16,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Image de fond",
-        "description": "Choisis une nouvelle image, ou retire l'actuelle pour revenir à la lueur bleu-vert.",
+        "title": "Réglages de Séance",
+        "description": "Les changements s'appliquent tout de suite, sans redémarrer.",
         "data": {
+          "gestures": "Gestes au pouce",
           "image": "Image de fond (facultatif)",
           "remove": "Retirer l'image actuelle"
         }
@@ -26,6 +27,16 @@
     },
     "error": {
       "format": "Choisis une image JPEG, PNG ou WebP."
+    }
+  },
+  "selector": {
+    "gestures": {
+      "options": {
+        "low": "Peu sensibles",
+        "normal": "Normaux",
+        "high": "Très sensibles",
+        "off": "Désactivés"
+      }
     }
   }
 }

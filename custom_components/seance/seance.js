@@ -1,4 +1,4 @@
-/* SÉANCE pour Home Assistant 1.4.1 - complément du thème
+/* SÉANCE pour Home Assistant 1.5.0 - complément du thème
    - la même barre flottante en bas sur toutes les pages, sur téléphone
    - Paramètres : fond coloré, cartes arrondies, onglets en capsules
    - grands interrupteurs façon iOS, police Séance dans les fenêtres
@@ -343,8 +343,8 @@ class DrawerDrag {
 
   async end(dx, speed, cancelled) {
     if (!(await this.ready)) return;
-    const open =
-      Math.abs(speed) > 0.3 ? speed > 0 : this.progress > (cancelled ? 0.1 : this.start ? 0.6 : 0.35);
+    const flick = !cancelled && Math.abs(speed) > level.flick && Math.abs(dx) > level.min;
+    const open = flick ? speed > 0 : this.progress > (this.start ? 1 - level.open : level.open);
     await this.settle(open ? 1 : 0, Math.abs(speed));
     if (!open) {
       this.modal.style.setProperty("--hide-duration", "1ms");
@@ -375,8 +375,6 @@ class DrawerDrag {
 
 /* --- Retour --- */
 class BackDrag {
-  static distance = 72;
-
   constructor(button, y) {
     this.button = button;
     this.el = document.createElement("div");
@@ -400,9 +398,9 @@ class BackDrag {
   }
 
   move(dx) {
-    const progress = clamp(dx / BackDrag.distance);
+    const progress = clamp(dx / level.back);
     const armed = progress >= 1;
-    this.el.style.transform = `translateX(${-56 + 74 * progress + clamp(dx - BackDrag.distance, 0, 200) * 0.08}px) scale(${0.7 + 0.3 * progress})`;
+    this.el.style.transform = `translateX(${-56 + 74 * progress + clamp(dx - level.back, 0, 200) * 0.08}px) scale(${0.7 + 0.3 * progress})`;
     this.el.style.opacity = progress;
     if (armed === this.armed) return;
     if (armed) vibrate("light");
@@ -412,7 +410,7 @@ class BackDrag {
   }
 
   end(dx, speed, cancelled) {
-    if (!cancelled && speed > -0.1 && (this.armed || (speed > 0.5 && dx > 32))) press(this.button);
+    if (!cancelled && speed > -0.1 && (this.armed || (speed > level.flick && dx > level.min))) press(this.button);
     this.el
       .animate([{}, { transform: "translateX(-60px) scale(.7)", opacity: 0 }], { duration: 180, easing: "ease" })
       .finished.finally(() => this.el.remove());
@@ -421,6 +419,15 @@ class BackDrag {
 
 /* --- Suivi du doigt --- */
 const EDGE = 20;
+/* start : distance avant de réagir (px) ; angle : combien le geste doit être
+   horizontal ; open : part du volet à dépasser ; flick : vitesse d'un coup
+   rapide (px/ms) et sa distance minimale ; back : distance du retour (px) */
+const LEVELS = {
+  low: { start: 24, angle: 2.2, open: 0.58, flick: 0.8, min: 80, back: 120 },
+  normal: { start: 16, angle: 1.6, open: 0.42, flick: 0.5, min: 50, back: 90 },
+  high: { start: 10, angle: 1.2, open: 0.35, flick: 0.35, min: 24, back: 72 },
+};
+let level = LEVELS.normal;
 let gesture;
 
 const onMove = (ev) => {
@@ -433,9 +440,10 @@ const onMove = (ev) => {
   const dx = clientX - gesture.x;
   const dy = clientY - gesture.y;
   if (!gesture.drag) {
-    if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
-    /* Défilement vertical, ou sens sans action : on laisse la page faire */
-    if (Math.abs(dx) < Math.abs(dy) * 1.1 || !(gesture.drag = startDrag(dx > 0))) {
+    /* Dès que le doigt part surtout vers le haut ou le bas, c'est un défilement */
+    const vertical = Math.abs(dy) > 9 && Math.abs(dx) < Math.abs(dy) * level.angle;
+    if (!vertical && Math.abs(dx) < level.start) return;
+    if (vertical || !(gesture.drag = startDrag(dx > 0))) {
       stop();
       return;
     }
@@ -489,6 +497,8 @@ window.addEventListener(
     const { clientX: x, clientY: y } = ev.touches[0];
     /* Le bord gauche appartient au geste de l'app iPhone */
     if (x < EDGE) return;
+    level = LEVELS[document.documentElement.style.getPropertyValue("--s-gestures").trim()];
+    if (!level) return;
     gesture = { x, y, dx: 0, offset: 0, samples: [], path: ev.composedPath() };
   },
   { capture: true, passive: true }

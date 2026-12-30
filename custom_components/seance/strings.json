@@ -16,9 +16,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Background image",
-        "description": "Pick a new image, or remove the current one to go back to the teal glow.",
+        "title": "Séance settings",
+        "description": "Changes apply right away, no restart needed.",
         "data": {
+          "gestures": "Thumb gestures",
           "image": "Background image (optional)",
           "remove": "Remove the current image"
         }
@@ -26,6 +27,16 @@
     },
     "error": {
       "format": "Pick a JPEG, PNG or WebP image."
+    }
+  },
+  "selector": {
+    "gestures": {
+      "options": {
+        "low": "Low sensitivity",
+        "normal": "Normal",
+        "high": "High sensitivity",
+        "off": "Off"
+      }
     }
   }
 }

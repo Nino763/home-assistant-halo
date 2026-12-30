@@ -19,9 +19,19 @@ from homeassistant.helpers.selector import (
     BooleanSelector,
     FileSelector,
     FileSelectorConfig,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
 )
 
-from .const import CONF_IMAGE, CONF_REMOVE, DOMAIN, IMAGE_FOLDER
+from .const import (
+    CONF_GESTURES,
+    CONF_IMAGE,
+    CONF_REMOVE,
+    DOMAIN,
+    GESTURES,
+    IMAGE_FOLDER,
+)
 
 IMAGE = {vol.Optional(CONF_IMAGE): FileSelector(FileSelectorConfig(accept="image/*"))}
 
@@ -98,6 +108,7 @@ class SeanceOptionsFlow(OptionsFlow):
         errors = {}
         if user_input is not None:
             options = dict(self.config_entry.options)
+            options[CONF_GESTURES] = user_input[CONF_GESTURES]
             if file_id := user_input.get(CONF_IMAGE):
                 name = await self.hass.async_add_executor_job(_save, self.hass, file_id)
                 if name:
@@ -112,7 +123,20 @@ class SeanceOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
-                {**IMAGE, vol.Optional(CONF_REMOVE, default=False): BooleanSelector()}
+                {
+                    vol.Required(
+                        CONF_GESTURES,
+                        default=self.config_entry.options.get(CONF_GESTURES, "normal"),
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=GESTURES,
+                            translation_key="gestures",
+                            mode=SelectSelectorMode.LIST,
+                        )
+                    ),
+                    **IMAGE,
+                    vol.Optional(CONF_REMOVE, default=False): BooleanSelector(),
+                }
             ),
             errors=errors,
         )

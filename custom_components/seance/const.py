@@ -1,10 +1,12 @@
 """Constantes de Séance."""
 
 DOMAIN = "seance"
-VERSION = "1.4.1"
+VERSION = "1.5.0"
 
 CONF_IMAGE = "image"
 CONF_REMOVE = "remove"
+CONF_GESTURES = "gestures"
+GESTURES = ["low", "normal", "high", "off"]
 
 # Dossier de l'image de fond, dans la configuration de Home Assistant
 IMAGE_FOLDER = "seance"
